@@ -181,7 +181,7 @@ function logout() {
 }
 
 // ==================== NAVEGACIÓN ====================
-const TAB_TITLES = { agenda: "Agenda", historial: "Historial", config: "Ajustes" };
+const TAB_TITLES = { agenda: "Agenda", calendario: "Calendario", historial: "Historial", config: "Ajustes" };
 
 function switchTab(tab) {
   Object.keys(TAB_TITLES).forEach(t => {
@@ -196,6 +196,7 @@ function switchTab(tab) {
     renderMetrics();
     renderHistory();
   }
+  if (tab === "calendario") renderCalendar();
   window.scrollTo({ top: 0 });
 }
 
@@ -204,6 +205,7 @@ function renderAll() {
   renderHistory();
   renderMetrics();
   renderLadder("ladderAgenda");
+  renderCalendar();
   syncConfigUI();
 }
 
@@ -797,6 +799,120 @@ function clearBackupContact() {
   saveState();
   syncConfigUI();
   showToast("Contacto de respaldo eliminado.");
+}
+
+// ==================== CALENDARIO (vista semanal) ====================
+const CAL_START = 7;      // 7:00 a.m.
+const CAL_END = 19;       // 7:00 p.m.
+const HOUR_PX = 52;
+const HEARING_MIN = 90;   // duración estimada de una audiencia
+const WEEK_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
+let calSelected = parseISODate(todayISO());
+
+function toISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function mondayOf(date) {
+  const d = new Date(date);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+function calSelect(iso) {
+  calSelected = parseISODate(iso);
+  renderCalendar();
+}
+
+function calShiftWeek(dir) {
+  calSelected.setDate(calSelected.getDate() + dir * 7);
+  renderCalendar();
+}
+
+function calGoToday() {
+  calSelected = parseISODate(todayISO());
+  renderCalendar();
+}
+
+function addMinutes(hhmm, mins) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const t = h * 60 + m + mins;
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
+const CAL_EVENT_STYLE = {
+  pendiente: "bg-wine-700 text-white",
+  confirmada: "bg-moss-100 text-moss-600 border border-moss-500/30",
+  escalada: "bg-ochre-100 text-ochre-600 border border-ochre-400/40",
+  fallida: "bg-alarm-100 text-alarm-600 border border-alarm-600/20",
+};
+
+function renderCalendar() {
+  const strip = document.getElementById("calWeekStrip");
+  const grid = document.getElementById("calGrid");
+  if (!strip || !grid) return;
+
+  const start = mondayOf(calSelected);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
+  const selISO = toISO(calSelected);
+  const today = todayISO();
+
+  document.getElementById("calMonthTitle").textContent =
+    `${capitalize(MONTHS_LONG[calSelected.getMonth()])} ${calSelected.getFullYear()}`;
+
+  // Tira de la semana
+  strip.innerHTML = `<div class="hidden lg:block"></div>` + days.map((d, i) => {
+    const iso = toISO(d);
+    const isSel = iso === selISO;
+    const isToday = iso === today;
+    const has = state.hearings.some(h => h.fecha === iso);
+    const numCls = isSel
+      ? "bg-wine-700 text-white"
+      : isToday ? "text-wine-700 font-semibold" : "text-ink";
+    return `
+      <button onclick="calSelect('${iso}')" class="py-2.5 flex flex-col items-center gap-1 lg:border-l lg:border-line hover:bg-hush transition-colors" aria-pressed="${isSel}" aria-label="${formatDateLong(iso)}">
+        <span class="text-[11px] text-muted">${WEEK_LETTERS[i]}</span>
+        <span class="num w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${numCls}">${d.getDate()}</span>
+        <span class="w-1 h-1 rounded-full ${has ? (isSel ? "bg-wine-700" : "bg-wine-600/60") : "bg-transparent"}"></span>
+      </button>`;
+  }).join("");
+
+  // Columna de horas
+  const height = (CAL_END - CAL_START) * HOUR_PX;
+  const hours = Array.from({ length: CAL_END - CAL_START }, (_, i) => CAL_START + i);
+  const timeCol = `
+    <div class="relative" style="height:${height}px">
+      ${hours.map((h, i) => `<span class="num absolute right-2 text-[11px] text-muted" style="top:${i * HOUR_PX + 4}px">${h % 12 || 12} ${h < 12 ? "a.m." : "p.m."}</span>`).join("")}
+    </div>`;
+
+  const lines = `background-image:repeating-linear-gradient(to bottom,#E4E4E7 0,#E4E4E7 1px,transparent 1px,transparent ${HOUR_PX}px)`;
+
+  const dayCols = days.map(d => {
+    const iso = toISO(d);
+    const isSel = iso === selISO;
+    const events = state.hearings.filter(h => h.fecha === iso && h.hora);
+    return `
+      <div class="${isSel ? "block" : "hidden lg:block"} relative border-l border-line ${iso === today ? "bg-wine-50" : ""}" style="height:${height}px;${lines}">
+        ${events.map(h => {
+          const [hh, mm] = h.hora.split(":").map(Number);
+          const top = Math.max(0, (hh - CAL_START + mm / 60) * HOUR_PX);
+          const end = addMinutes(h.hora, HEARING_MIN);
+          return `
+            <div class="absolute left-1 right-1 rounded px-2 py-1.5 overflow-hidden ${CAL_EVENT_STYLE[h.alertStatus] || CAL_EVENT_STYLE.pendiente}" style="top:${top + 2}px;height:${(HEARING_MIN / 60) * HOUR_PX - 4}px" title="${esc(h.juzgado)}">
+              <p class="text-[13px] font-semibold leading-tight truncate">${esc(h.cliente)}</p>
+              <p class="num text-[11px] opacity-90 mt-0.5">${formatTime12(h.hora).replace(/ [ap]\.m\.$/, "")} a ${formatTime12(end)}</p>
+              <p class="text-[11px] opacity-80 truncate">${esc(h.juzgado)}</p>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }).join("");
+
+  grid.innerHTML = timeCol + dayCols;
+
+  const note = document.getElementById("calSyncNote");
+  note.innerHTML = state.calendarLinked
+    ? `<span class="w-2 h-2 rounded-sm bg-moss-500"></span><span class="text-ink-2">Sincronizado con Google Calendar</span>`
+    : `<span class="w-2 h-2 rounded-sm bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular. Las audiencias solo se ven aquí.</span>`;
 }
 
 // ==================== UTILIDADES ====================
