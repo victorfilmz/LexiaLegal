@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#3F1520" />
   <title>Lexia | Agenda legal</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%236B2133'/%3E%3Cpath d='M20 13 V49 H33 L48 25' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%236B2133'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='42' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,17 +88,16 @@
 <body class="bg-white text-ink antialiased">
 
   <!-- ==================== LOGIN (EP-05 / HU-01) ==================== -->
-  <!-- Logotipo (concepto A4: la L que confirma). Se reutiliza con <use href="#lexia-logo"> -->
+  <!-- Logotipo "Lexia" en serif. Se reutiliza con <use href="#lexia-logo"> -->
   <svg width="0" height="0" class="absolute" aria-hidden="true">
-    <symbol id="lexia-logo" viewBox="0 0 124 44">
-      <path d="M6 4 V38 H22 L33 23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter"/>
-      <text x="37" y="38" fill="currentColor" font-family="'Source Serif 4', Georgia, serif" font-weight="700" font-size="40">exia</text>
+    <symbol id="lexia-logo" viewBox="0 0 104 44">
+      <text x="0" y="35" fill="currentColor" font-family="'Source Serif 4', Georgia, serif" font-weight="700" font-size="40">Lexia</text>
     </symbol>
   </svg>
 
   <section id="loginScreen" class="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_520px]">
     <div class="bg-wine-900 text-white px-6 py-10 sm:px-10 lg:px-16 flex flex-col justify-center">
-      <svg class="h-10 lg:h-16 w-auto self-start" viewBox="0 0 124 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
+      <svg class="h-10 lg:h-16 w-auto self-start" viewBox="0 0 104 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
       <p class="text-white/70 text-[15px] lg:text-lg mt-3 lg:mt-5">Ninguna audiencia sin confirmar.</p>
     </div>
 
@@ -132,7 +131,7 @@
     <!-- SIDEBAR (ESCRITORIO) -->
     <aside class="hidden lg:flex fixed inset-y-0 left-0 w-60 bg-wine-900 text-white flex-col z-30">
       <div class="px-5 h-16 flex items-center">
-        <svg class="h-8 w-auto" viewBox="0 0 124 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
+        <svg class="h-8 w-auto" viewBox="0 0 104 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
       </div>
 
       <div class="px-3 mt-2">
@@ -184,7 +183,7 @@
       <!-- HEADER MÓVIL -->
       <header class="lg:hidden sticky top-0 z-20 bg-white border-b border-line px-4 h-14 flex items-center justify-between">
         <div class="flex items-baseline gap-3">
-          <svg class="h-7 w-auto text-wine-700 self-center" viewBox="0 0 124 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
+          <svg class="h-7 w-auto text-wine-700 self-center" viewBox="0 0 104 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
           <p class="todayLabel hidden sm:block text-[13px] text-muted"></p>
         </div>
         <button onclick="openEscalationSimulator()" class="h-8 px-2.5 rounded border border-line text-[13px] font-medium text-ink-2 whitespace-nowrap">Probar alerta <span class="text-muted">(Demo)</span></button>
@@ -395,45 +394,16 @@
         </div>
       </main>
 
-      <!-- PIE DE PÁGINA -->
-      <footer class="bg-wine-950 text-white/65 text-[13px] pb-20 lg:pb-0">
-        <div class="max-w-[1180px] mx-auto px-4 lg:px-10 pt-10 pb-8 grid gap-8 grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
-          <div class="col-span-2 lg:col-span-1">
-            <svg class="h-7 w-auto text-white" viewBox="0 0 124 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
-            <p class="mt-3 max-w-xs leading-relaxed">Agenda legal con alertas que exigen confirmación.</p>
-          </div>
-          <nav aria-label="Secciones" class="hidden lg:block">
-            <p class="text-white font-semibold text-sm mb-3">Lexia</p>
-            <ul class="space-y-2">
-              <li><button onclick="switchTab('agenda')" class="hover:text-white">Agenda</button></li>
-              <li><button onclick="switchTab('calendario')" class="hover:text-white">Calendario</button></li>
-              <li><button onclick="switchTab('historial')" class="hover:text-white">Historial</button></li>
-              <li><button onclick="switchTab('config')" class="hover:text-white">Ajustes</button></li>
-            </ul>
-          </nav>
-          <div>
-            <p class="text-white font-semibold text-sm mb-3">Si no confirmas</p>
-            <ul class="space-y-2">
-              <li><span class="leadLabel num text-white/85">2 h antes</span>: llamada</li>
-              <li><span class="num text-white/85">+5 min</span>: segundo intento</li>
-              <li><span class="text-white/85">Luego</span>: SMS con enlace</li>
-              <li><span class="num text-white/85">+15 min</span>: contacto de respaldo</li>
-            </ul>
-          </div>
-          <nav aria-label="Ayuda">
-            <p class="text-white font-semibold text-sm mb-3">Ayuda</p>
-            <ul class="space-y-2">
-              <li><button onclick="switchTab('config')" class="hover:text-white">Privacidad y datos</button></li>
-              <li><button onclick="switchTab('config')" class="hover:text-white">Contacto de respaldo</button></li>
-              <li><button onclick="openEscalationSimulator()" class="hover:text-white">Probar alerta (Demo)</button></li>
-            </ul>
-          </nav>
-        </div>
-        <div class="max-w-[1180px] mx-auto px-4 lg:px-10">
-          <div class="border-t border-white/10 py-5 flex flex-col sm:flex-row sm:justify-between gap-1 text-xs text-white/45">
-            <p>© 2026 Lexia. Proyecto del Grupo 4, ITLA.</p>
-            <p>Hora de Santo Domingo (AST)</p>
-          </div>
+      <!-- PIE DE PÁGINA: aviso de la alerta escalonada -->
+      <footer class="bg-wine-950 text-white/70 text-[13px] pb-20 lg:pb-0">
+        <div class="max-w-[1180px] mx-auto px-4 lg:px-10 py-6 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
+          <p class="text-white font-semibold text-sm shrink-0">Si no confirmas una alerta</p>
+          <ol class="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-2">
+            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#C0566C] shrink-0"></span><span><span class="leadLabel num text-white">2 h antes</span>: llamada</span></li>
+            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#C0566C] shrink-0"></span><span><span class="num text-white">+5 min</span>: segundo intento</span></li>
+            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#C0566C] shrink-0"></span><span><span class="text-white">Luego</span>: SMS con enlace</span></li>
+            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-ochre-400 shrink-0"></span><span><span class="num text-white">+15 min</span>: contacto de respaldo</span></li>
+          </ol>
         </div>
       </footer>
     </div>
