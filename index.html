@@ -96,9 +96,87 @@
   </svg>
 
   <section id="loginScreen" class="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_520px]">
-    <div class="bg-wine-900 text-white px-6 py-10 sm:px-10 lg:px-16 flex flex-col justify-center">
-      <svg class="h-10 lg:h-16 w-auto self-start" viewBox="0 0 104 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
-      <p class="text-white/70 text-[15px] lg:text-lg mt-3 lg:mt-5">Ninguna audiencia sin confirmar.</p>
+    <div class="relative overflow-hidden bg-wine-900 text-white px-6 py-10 sm:px-10 lg:px-16 flex flex-col justify-center">
+      <!-- Fondo: cuadrícula tenue de diciembre con la audiencia del jueves 10 marcada -->
+      <svg class="hidden lg:block absolute -right-10 top-1/2 -translate-y-1/2 w-[620px] h-auto pointer-events-none" viewBox="0 0 504 360" aria-hidden="true"
+        style="font-family:'Schibsted Grotesk',sans-serif;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%);mask-image:linear-gradient(to right,transparent,#000 45%)">
+        <rect x="0" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="20" y="25" text-anchor="middle" fill="rgba(255,255,255,.07)" font-size="13">30</text>
+        <rect x="72" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="92" y="25" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">1</text>
+        <rect x="144" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="164" y="25" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">2</text>
+        <rect x="216" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="236" y="25" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">3</text>
+        <rect x="288" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="308" y="25" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">4</text>
+        <rect x="360" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="380" y="25" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">5</text>
+        <rect x="432" y="0" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="452" y="25" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">6</text>
+        <rect x="0" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="20" y="97" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">7</text>
+        <rect x="72" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="92" y="97" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">8</text>
+        <rect x="144" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="164" y="97" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">9</text>
+        <rect x="216" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <circle cx="236" cy="92" r="14" fill="#D19A3F"/>
+        <text x="236" y="97" text-anchor="middle" fill="#2A0E15" font-size="13" font-weight="600">10</text>
+        <text x="224" y="128" fill="#D19A3F" font-size="10" font-weight="600">9:00 a.m.</text>
+        <rect x="288" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="308" y="97" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">11</text>
+        <rect x="360" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="380" y="97" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">12</text>
+        <rect x="432" y="72" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="452" y="97" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">13</text>
+        <rect x="0" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="20" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">14</text>
+        <rect x="72" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="92" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">15</text>
+        <rect x="144" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="164" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">16</text>
+        <rect x="216" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="236" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">17</text>
+        <rect x="288" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="308" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">18</text>
+        <rect x="360" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="380" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">19</text>
+        <rect x="432" y="144" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="452" y="169" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">20</text>
+        <rect x="0" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="20" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">21</text>
+        <rect x="72" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="92" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">22</text>
+        <rect x="144" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="164" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">23</text>
+        <rect x="216" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="236" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">24</text>
+        <rect x="288" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="308" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">25</text>
+        <rect x="360" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="380" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">26</text>
+        <rect x="432" y="216" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="452" y="241" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">27</text>
+        <rect x="0" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="20" y="313" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">28</text>
+        <rect x="72" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="92" y="313" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">29</text>
+        <rect x="144" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="164" y="313" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">30</text>
+        <rect x="216" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="236" y="313" text-anchor="middle" fill="rgba(255,255,255,.16)" font-size="13">31</text>
+        <rect x="288" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="308" y="313" text-anchor="middle" fill="rgba(255,255,255,.07)" font-size="13">1</text>
+        <rect x="360" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="380" y="313" text-anchor="middle" fill="rgba(255,255,255,.07)" font-size="13">2</text>
+        <rect x="432" y="288" width="72" height="72" fill="none" stroke="rgba(255,255,255,.07)"/>
+        <text x="452" y="313" text-anchor="middle" fill="rgba(255,255,255,.07)" font-size="13">3</text>
+      </svg>
+      <div class="relative">
+        <svg class="h-10 lg:h-16 w-auto" viewBox="0 0 104 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>
+        <p class="text-white/70 text-[15px] lg:text-lg mt-3 lg:mt-5">Ninguna audiencia sin confirmar.</p>
+      </div>
     </div>
 
     <div class="flex items-start lg:items-center justify-center px-6 py-10 sm:px-10">
