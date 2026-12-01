@@ -3,122 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4E1A28" />
-  <title>Lexia | Agenda legal inteligente</title>
+  <meta name="theme-color" content="#3F1520" />
+  <title>Lexia | Agenda legal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Source Serif 4"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Schibsted Grotesk"', 'system-ui', 'sans-serif'],
+            brand: ['"Source Serif 4"', 'Georgia', 'serif'],
           },
           colors: {
-            wine: {
-              950: '#2B0F17', 900: '#3D1520', 800: '#4E1A28', 700: '#6E1E30',
-              600: '#7F2438', 500: '#9A3449', 200: '#E8C9D0', 100: '#F5E8EB', 50: '#FBF5F6'
-            },
-            ochre: { 600: '#A9701D', 500: '#C98B2B', 400: '#D9A24A', 100: '#F7ECDA' },
-            moss: { 600: '#2F6B4F', 500: '#3C8262', 100: '#E3F0E9' },
-            ink: '#1E1719',
-            muted: '#6E6568',
-            line: '#E7E2E3',
-            paper: '#F7F5F5',
-            surface: '#F1EFEF',
+            wine: { 950: '#2A0E15', 900: '#3F1520', 800: '#521B29', 700: '#6B2133', 600: '#7E2A3E', 100: '#F4E9EC', 50: '#FAF5F6' },
+            ochre: { 600: '#9A6414', 500: '#B7791F', 400: '#D19A3F', 100: '#F6EBD8' },
+            moss: { 600: '#2E6B4E', 500: '#38805E', 100: '#E4EFE9' },
+            alarm: { 600: '#B42318', 100: '#FBE9E7' },
+            ink: { DEFAULT: '#18181B', 2: '#3F3F46' },
+            muted: '#71717A',
+            line: '#E4E4E7',
+            hush: '#F7F7F8',
           },
-          boxShadow: {
-            card: '0 1px 2px rgba(30,23,25,.04), 0 4px 16px rgba(30,23,25,.05)',
-            pop: '0 20px 50px rgba(43,15,23,.25)',
-          }
+          borderRadius: { DEFAULT: '4px', md: '6px', lg: '8px' },
         }
       }
     }
   </script>
   <style>
     html, body { min-height: 100dvh; }
-    body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .font-serif { font-feature-settings: "lnum"; }
+    body { font-family: 'Schibsted Grotesk', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; font-size: 15px; }
+    .num { font-variant-numeric: lining-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    :focus-visible { outline: 2px solid #6B2133; outline-offset: 2px; }
 
-    /* Inputs de la marca */
     .field {
-      width: 100%; padding: .7rem .85rem; border-radius: .75rem;
-      background: #fff; border: 1px solid #E7E2E3; color: #1E1719; font-size: .875rem;
-      transition: border-color .15s, box-shadow .15s;
+      width: 100%; height: 40px; padding: 0 .75rem; border-radius: 4px;
+      background: #fff; border: 1px solid #D4D4D8; color: #18181B; font-size: 14px;
     }
-    .field:focus { outline: none; border-color: #7F2438; box-shadow: 0 0 0 3px rgba(127,36,56,.12); }
-    .field.is-missing { border-color: #C98B2B; background: #FDF8EF; }
-    .label { display:block; font-size: .75rem; font-weight: 600; color: #6E6568; margin-bottom: .3rem; }
+    .field:focus { outline: none; border-color: #6B2133; box-shadow: 0 0 0 1px #6B2133; }
+    .field.is-missing { border-color: #B7791F; background: #FFFBF3; }
+    .label { display:block; font-size: 13px; font-weight: 500; color: #3F3F46; margin-bottom: 6px; }
 
-    /* Navegación: estado activo */
-    .bnav-btn { color: #8A8285; }
-    .bnav-btn[aria-current="page"] { color: #6E1E30; }
-    .bnav-btn[aria-current="page"] span { font-weight: 700; }
-    .snav-btn { color: rgba(255,255,255,.7); }
-    .snav-btn:hover { background: rgba(255,255,255,.06); color: #fff; }
-    .snav-btn[aria-current="page"] { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 3px 0 0 #D9A24A; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; height: 38px; padding: 0 14px; border-radius: 4px; font-size: 14px; font-weight: 600; transition: background-color .12s, border-color .12s, color .12s; }
+    .btn-primary { background: #6B2133; color: #fff; }
+    .btn-primary:hover { background: #7E2A3E; }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-line { background: #fff; color: #18181B; border: 1px solid #D4D4D8; }
+    .btn-line:hover { border-color: #A1A1AA; }
+
+    /* Navegación */
+    .snav-btn { color: rgba(255,255,255,.68); }
+    .snav-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .snav-btn[aria-current="page"] { color: #fff; background: rgba(255,255,255,.12); }
+    .bnav-btn { color: #71717A; }
+    .bnav-btn[aria-current="page"] { color: #6B2133; }
+
+    /* Segmentado */
+    .seg { display:inline-flex; border: 1px solid #D4D4D8; border-radius: 4px; overflow: hidden; }
+    .seg button { padding: 6px 12px; font-size: 13px; font-weight: 500; color: #3F3F46; background:#fff; white-space: nowrap; }
+    .seg button + button { border-left: 1px solid #D4D4D8; }
+    .seg button[aria-selected="true"] { background: #18181B; color: #fff; }
 
     /* Onda de grabación */
-    .wave .bar { width: 4px; border-radius: 4px; background: #9A3449; opacity: .85; transform-origin: center; }
-    .wave:not(.is-live) .bar { opacity: .3; }
+    .wave .bar { width: 3px; border-radius: 2px; background: #6B2133; transform-origin: center; }
+    .wave:not(.is-live) .bar { opacity: .25; }
     .wave.is-live .bar { animation: wave 1s ease-in-out infinite; }
-    @keyframes wave { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
-    .rec-ring { box-shadow: 0 0 0 10px #F5E8EB; }
-    .rec-ring.is-live { animation: recPulse 1.6s infinite; }
-    @keyframes recPulse {
-      0% { box-shadow: 0 0 0 10px #F5E8EB, 0 0 0 10px rgba(154,52,73,.35); }
-      70% { box-shadow: 0 0 0 10px #F5E8EB, 0 0 0 26px rgba(154,52,73,0); }
-      100% { box-shadow: 0 0 0 10px #F5E8EB, 0 0 0 26px rgba(154,52,73,0); }
-    }
+    @keyframes wave { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+    .rec-btn.is-live { animation: recPulse 1.6s infinite; }
+    @keyframes recPulse { 0% { box-shadow: 0 0 0 0 rgba(107,33,51,.35); } 70% { box-shadow: 0 0 0 18px rgba(107,33,51,0); } 100% { box-shadow: 0 0 0 0 rgba(107,33,51,0); } }
     .ring-call { animation: ringCall 1.4s infinite; }
-    @keyframes ringCall {
-      0% { box-shadow: 0 0 0 0 rgba(217,162,74,.55); }
-      70% { box-shadow: 0 0 0 16px rgba(217,162,74,0); }
-      100% { box-shadow: 0 0 0 0 rgba(217,162,74,0); }
-    }
-    .sheet-in { animation: sheetIn .22s ease-out; }
-    @keyframes sheetIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes ringCall { 0% { box-shadow: 0 0 0 0 rgba(209,154,63,.5); } 70% { box-shadow: 0 0 0 14px rgba(209,154,63,0); } 100% { box-shadow: 0 0 0 0 rgba(209,154,63,0); } }
+    .sheet-in { animation: sheetIn .18s ease-out; }
+    @keyframes sheetIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
-      .wave.is-live .bar, .rec-ring.is-live, .ring-call, .sheet-in { animation: none; }
+      .wave.is-live .bar, .rec-btn.is-live, .ring-call, .sheet-in { animation: none; }
     }
   </style>
 </head>
-<body class="bg-paper text-ink antialiased">
+<body class="bg-white text-ink antialiased">
 
   <!-- ==================== LOGIN (EP-05 / HU-01) ==================== -->
-  <section id="loginScreen" class="min-h-dvh grid lg:grid-cols-[1.1fr_1fr]">
-    <!-- Panel de marca -->
-    <div class="relative bg-wine-800 text-white px-6 pt-10 pb-8 sm:px-10 lg:px-16 lg:py-14 flex flex-col justify-between overflow-hidden">
-      <div class="absolute -right-24 -bottom-24 w-80 h-80 rounded-full border border-white/10 pointer-events-none"></div>
-      <div class="absolute -right-10 -bottom-10 w-52 h-52 rounded-full border border-white/10 pointer-events-none"></div>
-      <p class="text-ochre-400 font-semibold tracking-wide text-sm">Agenda legal inteligente</p>
-      <div class="my-6 lg:my-0">
-        <h1 class="font-serif font-bold text-6xl sm:text-7xl lg:text-8xl tracking-tight">Lexia</h1>
-        <p class="font-serif italic text-lg sm:text-xl lg:text-2xl text-white/90 mt-3 max-w-md leading-snug">
-          Sistema inteligente de gestión de agenda legal y alertas de audiencias
-        </p>
-        <ul class="hidden lg:grid gap-3 mt-10 text-sm text-white/80 max-w-md">
-          <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-wine-600 text-xs font-bold flex items-center justify-center shrink-0">1</span><span><b class="text-white">Dicta</b> la audiencia con tu voz.</span></li>
-          <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-wine-600 text-xs font-bold flex items-center justify-center shrink-0">2</span><span><b class="text-white">Confirma</b> lo que la IA entendió.</span></li>
-          <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-wine-600 text-xs font-bold flex items-center justify-center shrink-0">3</span><span><b class="text-white">Sincroniza</b> con Google Calendar.</span></li>
-          <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-ochre-500 text-wine-950 text-xs font-bold flex items-center justify-center shrink-0">4</span><span><b class="text-white">Recibe la alerta</b> y confirma con la tecla 1.</span></li>
-        </ul>
+  <section id="loginScreen" class="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_520px]">
+    <div class="bg-wine-900 text-white px-6 py-8 sm:px-10 lg:px-16 lg:py-14 flex flex-col">
+      <p class="font-brand font-bold text-2xl">Lexia</p>
+      <div class="mt-10 lg:mt-auto lg:mb-auto max-w-lg">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.1] tracking-tight">Ninguna audiencia sin confirmar.</h1>
+        <p class="text-white/70 text-base lg:text-lg mt-4 leading-relaxed">Los calendarios solo notifican. Lexia llama, espera tu confirmación y, si no llega, avisa a tu contacto de respaldo.</p>
+        <ol class="hidden lg:block mt-12 border-t border-white/15 text-sm">
+          <li class="grid grid-cols-[32px_1fr] py-3 border-b border-white/15"><span class="num text-ochre-400 font-semibold">1</span><span><b class="font-semibold">Dicta</b> <span class="text-white/65">la audiencia con tu voz.</span></span></li>
+          <li class="grid grid-cols-[32px_1fr] py-3 border-b border-white/15"><span class="num text-ochre-400 font-semibold">2</span><span><b class="font-semibold">Confirma</b> <span class="text-white/65">lo que la IA entendió.</span></span></li>
+          <li class="grid grid-cols-[32px_1fr] py-3 border-b border-white/15"><span class="num text-ochre-400 font-semibold">3</span><span><b class="font-semibold">Sincroniza</b> <span class="text-white/65">con Google Calendar.</span></span></li>
+          <li class="grid grid-cols-[32px_1fr] py-3 border-b border-white/15"><span class="num text-ochre-400 font-semibold">4</span><span><b class="font-semibold">Recibe la llamada</b> <span class="text-white/65">y confirma con la tecla 1.</span></span></li>
+        </ol>
       </div>
-      <p class="hidden lg:block text-xs text-white/50">Los calendarios solo notifican; Lexia exige confirmación y, si no la recibe, escala el aviso.</p>
     </div>
 
-    <!-- Formulario -->
-    <div class="flex items-start lg:items-center justify-center px-6 py-8 sm:px-10">
+    <div class="flex items-start lg:items-center justify-center px-6 py-10 sm:px-10">
       <div class="w-full max-w-sm">
-        <h2 class="font-serif font-bold text-3xl text-ink">Inicia sesión</h2>
-        <p class="text-sm text-muted mt-1">Accede a tu agenda de audiencias.</p>
+        <h2 class="text-2xl font-semibold tracking-tight">Iniciar sesión</h2>
+        <p class="text-sm text-muted mt-1">Usa el correo de tu despacho.</p>
 
-        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 mt-7">
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 mt-8">
           <div>
             <label for="loginEmail" class="label">Correo</label>
             <input id="loginEmail" type="email" value="dra.martinez@despacholegal.do" required autocomplete="username" class="field" />
@@ -128,427 +117,375 @@
             <input id="loginPassword" type="password" value="Lexia2026*" required autocomplete="current-password" class="field" />
           </div>
 
-          <div id="loginError" role="alert" class="hidden p-3 rounded-xl bg-wine-50 border border-wine-200 text-xs text-wine-700"></div>
+          <div id="loginError" role="alert" class="hidden px-3 py-2.5 rounded bg-alarm-100 text-[13px] text-alarm-600"></div>
 
-          <button id="btnLogin" type="submit"
-            class="w-full py-3 rounded-xl bg-wine-700 hover:bg-wine-600 text-white font-semibold text-sm transition active:scale-[0.99]">
-            Iniciar sesión
-          </button>
-
-          <div class="flex items-center gap-2 text-xs text-moss-600">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Conexión HTTPS · datos cifrados AES-256
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-surface text-xs text-muted space-y-1">
-            <p class="font-semibold text-ink">Modo demo</p>
-            <p>Las credenciales ya están cargadas. Tras 5 intentos fallidos la cuenta se bloquea 15 min (RF-01.2).</p>
-          </div>
+          <button id="btnLogin" type="submit" class="btn btn-primary w-full !h-10">Iniciar sesión</button>
         </form>
 
-        <p class="text-[11px] text-muted mt-8">Zona horaria: Santo Domingo (AST) · MVP Piloto Grupo 4</p>
+        <div class="mt-8 pt-5 border-t border-line text-[13px] text-muted space-y-2">
+          <p><span class="text-ink-2 font-medium">Demo:</span> las credenciales ya están cargadas. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.</p>
+          <p>Conexión cifrada. Hora de Santo Domingo (AST).</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== APP PRINCIPAL ==================== -->
+  <!-- ==================== APP ==================== -->
   <div id="appShell" class="hidden min-h-dvh">
 
     <!-- SIDEBAR (ESCRITORIO) -->
-    <aside class="hidden lg:flex fixed inset-y-0 left-0 w-64 bg-wine-800 text-white flex-col z-30">
-      <div class="px-6 pt-7 pb-6">
-        <p class="font-serif font-bold text-3xl leading-none">Lexia</p>
-        <p class="font-serif italic text-sm text-white/60 mt-1.5">Agenda legal inteligente</p>
+    <aside class="hidden lg:flex fixed inset-y-0 left-0 w-60 bg-wine-900 text-white flex-col z-30">
+      <div class="px-5 h-16 flex items-center">
+        <p class="font-brand font-bold text-[26px] leading-none">Lexia</p>
       </div>
 
-      <div class="px-4">
-        <button onclick="openVoiceModal()" class="w-full py-2.5 rounded-xl bg-ochre-500 hover:bg-ochre-400 text-wine-950 font-semibold text-sm flex items-center justify-center gap-2 transition">
+      <div class="px-3 mt-2">
+        <button onclick="openVoiceModal()" class="w-full h-10 rounded bg-ochre-500 hover:bg-ochre-400 text-wine-950 font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           Dictar audiencia
         </button>
       </div>
 
-      <nav class="mt-6 px-3 space-y-1 text-sm">
-        <button onclick="switchTab('agenda')" data-tab="agenda" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <nav class="mt-6 px-3 space-y-0.5 text-sm">
+        <button onclick="switchTab('agenda')" data-tab="agenda" class="snav-btn w-full h-9 flex items-center gap-3 px-3 rounded font-medium transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Agenda
         </button>
-        <button onclick="switchTab('historial')" data-tab="historial" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <button onclick="switchTab('historial')" data-tab="historial" class="snav-btn w-full h-9 flex items-center gap-3 px-3 rounded font-medium transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
           Historial
         </button>
-        <button onclick="openEscalationSimulator()" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Probar alerta
-        </button>
-        <button onclick="switchTab('config')" data-tab="config" class="snav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <button onclick="switchTab('config')" data-tab="config" class="snav-btn w-full h-9 flex items-center gap-3 px-3 rounded font-medium transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           Ajustes
         </button>
       </nav>
 
-      <div class="mt-auto p-4 border-t border-white/10 flex items-center gap-3">
-        <div class="w-9 h-9 rounded-full bg-wine-600 flex items-center justify-center text-xs font-bold">DM</div>
+      <div class="px-3 mt-6">
+        <p class="px-3 text-xs text-white/45 mb-1">Demostración</p>
+        <button onclick="openEscalationSimulator()" class="snav-btn w-full h-9 flex items-center gap-3 px-3 rounded font-medium text-sm transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Simular alerta
+        </button>
+      </div>
+
+      <div class="mt-auto px-5 py-4 border-t border-white/10 flex items-center gap-3">
         <div class="min-w-0 flex-1">
-          <p class="text-sm font-semibold truncate">Dra. Martínez</p>
-          <p class="text-[11px] text-white/55 truncate">Santo Domingo (AST)</p>
+          <p class="text-sm font-medium truncate">Dra. Martínez</p>
+          <p class="text-xs text-white/50 truncate">despacholegal.do</p>
         </div>
-        <button onclick="logout()" aria-label="Cerrar sesión" title="Cerrar sesión" class="w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 flex items-center justify-center">
+        <button onclick="logout()" aria-label="Cerrar sesión" title="Cerrar sesión" class="w-8 h-8 rounded text-white/55 hover:text-white hover:bg-white/10 flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
     </aside>
 
-    <div class="lg:pl-64 min-h-dvh flex flex-col">
+    <div class="lg:pl-60 min-h-dvh flex flex-col">
 
       <!-- HEADER MÓVIL -->
-      <header class="lg:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-line px-4 pt-3 pb-3 flex items-center justify-between">
-        <div>
-          <p class="font-serif font-bold text-2xl text-wine-700 leading-none">Lexia</p>
-          <p class="todayLabel text-xs text-muted mt-1"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openEscalationSimulator()" aria-label="Probar alerta" title="Probar alerta"
-            class="w-9 h-9 rounded-full bg-wine-50 text-wine-700 flex items-center justify-center active:scale-95 transition">
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          </button>
-          <div class="w-9 h-9 rounded-full bg-surface text-ink flex items-center justify-center text-xs font-bold" aria-hidden="true">DM</div>
+      <header class="lg:hidden sticky top-0 z-20 bg-white border-b border-line px-4 h-14 flex items-center justify-between">
+        <div class="flex items-baseline gap-3">
+          <p class="font-brand font-bold text-[22px] text-wine-700 leading-none">Lexia</p>
+          <p class="todayLabel text-[13px] text-muted"></p>
         </div>
       </header>
 
       <!-- HEADER ESCRITORIO -->
-      <header class="hidden lg:flex items-end justify-between px-10 pt-9 pb-6 max-w-6xl w-full mx-auto">
-        <div>
-          <p class="todayLabel text-sm text-muted"></p>
-          <h1 id="pageTitle" class="font-serif font-bold text-4xl text-ink mt-1">Agenda</h1>
-        </div>
-        <div class="flex items-center gap-3">
-          <span id="calStatusPillDesk" class="text-xs px-3 py-1.5 rounded-full bg-moss-100 text-moss-600 font-semibold"></span>
-          <button onclick="openEscalationSimulator()" class="px-4 py-2 rounded-xl border border-wine-200 text-wine-700 hover:bg-wine-50 text-sm font-semibold flex items-center gap-2 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            Probar alerta
-          </button>
+      <header class="hidden lg:block border-b border-line">
+        <div class="max-w-[1180px] mx-auto px-10 h-16 flex items-center justify-between">
+          <div class="flex items-baseline gap-4">
+            <h1 id="pageTitle" class="text-xl font-semibold tracking-tight">Agenda</h1>
+            <p class="todayLabel text-sm text-muted"></p>
+          </div>
+          <p id="calStatusDesk" class="text-sm flex items-center gap-2"></p>
         </div>
       </header>
 
-      <!-- AVISO CONTACTO DE RESPALDO FALTANTE (RF-08.2) -->
-      <div id="noBackupBanner" class="hidden">
-        <div class="max-w-6xl mx-auto px-4 lg:px-10 pt-3 lg:pt-0 lg:pb-4">
-          <div class="px-4 py-2.5 rounded-xl bg-ochre-100 text-ochre-600 text-xs flex items-center justify-between gap-3">
-            <span><b>Sin contacto de respaldo.</b> Si no confirmas una alerta, nadie más será avisado (RF-08.2).</span>
-            <button onclick="switchTab('config')" class="font-semibold underline whitespace-nowrap">Configurar</button>
-          </div>
+      <!-- AVISO SIN RESPALDO -->
+      <div id="noBackupBanner" class="hidden bg-ochre-100 border-b border-ochre-400/30">
+        <div class="max-w-[1180px] mx-auto px-4 lg:px-10 py-2.5 text-[13px] text-ochre-600 flex items-center justify-between gap-3">
+          <span>No tienes contacto de respaldo. Si no confirmas una alerta, nadie más será avisado.</span>
+          <button onclick="switchTab('config')" class="font-semibold underline underline-offset-2 whitespace-nowrap">Agregar contacto</button>
         </div>
       </div>
 
-      <main class="flex-1 w-full max-w-6xl mx-auto px-4 pt-4 pb-28 lg:px-10 lg:pt-0 lg:pb-12">
+      <main class="flex-1 w-full max-w-[1180px] mx-auto px-4 pt-5 pb-28 lg:px-10 lg:pt-8 lg:pb-14">
 
-        <!-- ===== VISTA 1: AGENDA ===== -->
-        <div id="tab-agenda" class="grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div class="space-y-5 min-w-0">
-            <!-- Próxima audiencia -->
-            <div id="nextHearingCard"></div>
+        <!-- ===== AGENDA ===== -->
+        <div id="tab-agenda" class="grid gap-8 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div class="min-w-0 space-y-8">
+            <section id="nextHearingCard" aria-label="Próxima audiencia"></section>
 
-            <!-- CTA de dictado -->
-            <div class="p-5 rounded-2xl bg-white border border-line shadow-card flex flex-col sm:flex-row sm:items-center gap-4">
-              <div class="flex-1">
-                <h3 class="font-serif font-bold text-lg text-ink">Registra una audiencia en segundos</h3>
-                <p class="text-sm text-muted mt-0.5">Dicta y Lexia extrae fecha, hora, juzgado, cliente y contraparte.</p>
-              </div>
-              <div class="flex gap-2 shrink-0">
-                <button onclick="openVoiceModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-wine-700 hover:bg-wine-600 text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                  Dictar
-                </button>
-                <button onclick="openManualModal()" class="px-4 py-2.5 rounded-xl border border-line hover:bg-surface text-ink font-semibold text-sm transition">
-                  Manual
+            <section aria-labelledby="docketTitle">
+              <div class="flex items-center justify-between mb-3">
+                <h2 id="docketTitle" class="text-base font-semibold">Próximas audiencias</h2>
+                <button onclick="openManualModal()" class="btn btn-line !h-8 !px-3 !text-[13px] whitespace-nowrap">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Agregar<span class="hidden sm:inline">&nbsp;manualmente</span>
                 </button>
               </div>
-            </div>
-
-            <!-- Lista -->
-            <div>
-              <div class="flex items-baseline justify-between mb-3">
-                <h3 class="font-serif font-bold text-xl text-ink">Próximas audiencias</h3>
-                <span class="text-xs text-muted">Hora de Santo Domingo</span>
-              </div>
-              <div id="upcomingList" class="space-y-3"></div>
-            </div>
+              <div id="upcomingList" class="border border-line rounded-md overflow-hidden"></div>
+            </section>
           </div>
 
-          <!-- Columna lateral -->
-          <div class="space-y-5">
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="p-3 rounded-2xl bg-white border border-line text-center">
-                <p class="text-[11px] text-muted">Próximas</p>
-                <p id="kpiUpcoming" class="font-serif font-bold text-2xl text-ink">0</p>
-              </div>
-              <div class="p-3 rounded-2xl bg-white border border-line text-center">
-                <p class="text-[11px] text-muted">Anticipación</p>
-                <p id="kpiLeadTime" class="font-serif font-bold text-2xl text-wine-700">2h</p>
-              </div>
-              <div class="p-3 rounded-2xl bg-white border border-line text-center">
-                <p class="text-[11px] text-muted">Inasistencias</p>
-                <p class="font-serif font-bold text-2xl text-moss-600">0</p>
-              </div>
-            </div>
+          <aside class="space-y-8">
+            <section aria-label="Resumen">
+              <dl class="border border-line rounded-md divide-y divide-line text-sm">
+                <div class="flex items-center justify-between px-4 h-11"><dt class="text-muted">Audiencias pendientes</dt><dd id="kpiUpcoming" class="num font-semibold">0</dd></div>
+                <div class="flex items-center justify-between px-4 h-11"><dt class="text-muted">Alerta antes de cada una</dt><dd id="kpiLeadTime" class="num font-semibold">2 h</dd></div>
+                <div class="flex items-center justify-between px-4 h-11"><dt class="text-muted">Inasistencias este mes</dt><dd class="num font-semibold text-moss-600">0</dd></div>
+              </dl>
+            </section>
 
-            <div class="p-5 rounded-2xl bg-white border border-line">
-              <h3 class="font-serif font-bold text-lg text-ink">La alerta escalonada</h3>
-              <p class="text-xs text-muted mt-0.5 mb-4">Lexia exige confirmación y, si no la recibe, escala el aviso.</p>
-              <ol id="ladderAgenda" class="relative"></ol>
-            </div>
-          </div>
+            <section aria-labelledby="ladderTitle">
+              <h2 id="ladderTitle" class="text-base font-semibold">Si no confirmas</h2>
+              <p class="text-[13px] text-muted mt-1 mb-5">Lexia sigue insistiendo hasta que alguien responda.</p>
+              <ol id="ladderAgenda"></ol>
+            </section>
+          </aside>
         </div>
 
-        <!-- ===== VISTA 2: HISTORIAL Y MÉTRICAS (EP-04) ===== -->
-        <div id="tab-historial" class="hidden space-y-6">
-          <div class="flex items-end justify-between gap-3">
-            <div>
-              <h3 class="font-serif font-bold text-xl text-ink">Métricas del piloto</h3>
-              <p class="text-xs text-muted">Metas de 3 meses (HU-15)</p>
-            </div>
-            <select id="metricsMonth" onchange="renderMetrics()" aria-label="Mes" class="field !w-auto !py-2 !text-sm">
-              <option value="2026-12">Dic 2026</option>
-              <option value="2026-11">Nov 2026</option>
-              <option value="2026-10">Oct 2026</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="p-4 rounded-2xl bg-white border border-line">
-              <p class="text-xs text-muted">Inasistencias</p>
-              <p id="mInasistencias" class="font-serif font-bold text-3xl text-moss-600 mt-1">0</p>
-              <p class="text-[11px] text-moss-600 font-medium mt-1">Meta: 0 · cumplida</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-white border border-line">
-              <p class="text-xs text-muted">Confirmadas sin respaldo</p>
-              <p id="mConfirmadas" class="font-serif font-bold text-3xl text-wine-700 mt-1">96%</p>
-              <p class="text-[11px] text-muted mt-1">Meta: ≥ 95%</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-white border border-line">
-              <p class="text-xs text-muted">Registradas por voz</p>
-              <p id="mPorVoz" class="font-serif font-bold text-3xl text-ink mt-1">86%</p>
-              <p class="text-[11px] text-muted mt-1">Meta: ≥ 80%</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-white border border-line">
-              <p class="text-xs text-muted">Costo por audiencia</p>
-              <p id="mCosto" class="font-serif font-bold text-3xl text-ochre-600 mt-1">$0.38</p>
-              <p class="text-[11px] text-muted mt-1">Meta: &lt; US$0.50</p>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-              <h3 class="font-serif font-bold text-xl text-ink">Historial de alertas</h3>
-              <div class="flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
-                <button onclick="setHistoryFilter('todas')" data-hfilter="todas" class="hfilter-btn"></button>
-                <button onclick="setHistoryFilter('confirmada')" data-hfilter="confirmada" class="hfilter-btn"></button>
-                <button onclick="setHistoryFilter('escalada')" data-hfilter="escalada" class="hfilter-btn"></button>
-                <button onclick="setHistoryFilter('fallida')" data-hfilter="fallida" class="hfilter-btn"></button>
-              </div>
-            </div>
-            <div id="historyList" class="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden"></div>
-          </div>
-        </div>
-
-        <!-- ===== VISTA 3: AJUSTES ===== -->
-        <div id="tab-config" class="hidden">
-          <h3 class="lg:hidden font-serif font-bold text-xl text-ink mb-4">Ajustes</h3>
-          <div class="grid gap-4 lg:grid-cols-2">
-            <div class="p-5 rounded-2xl bg-white border border-line space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-wine-700">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  </div>
-                  <div>
-                    <h4 class="font-semibold text-sm text-ink">Google Calendar</h4>
-                    <p id="calAccountLabel" class="text-xs text-moss-600"></p>
-                  </div>
-                </div>
-                <button id="btnToggleCal" onclick="toggleCalendar()"></button>
-              </div>
-              <p class="text-xs text-muted">Token OAuth almacenado cifrado (RF-05.2). Los eventos se crean en hora de Santo Domingo.</p>
-            </div>
-
-            <div class="p-5 rounded-2xl bg-white border border-line space-y-3">
-              <h4 class="font-semibold text-sm text-ink">Anticipación de la alerta</h4>
-              <p class="text-xs text-muted">Por defecto 2 horas antes. Cambiarlo reprograma todas las audiencias futuras (HU-07).</p>
-              <select id="leadTimeSelect" onchange="updateLeadTime()" aria-label="Anticipación de la alerta" class="field">
-                <option value="1">1 hora antes</option>
-                <option value="2" selected>2 horas antes (recomendado)</option>
-                <option value="3">3 horas antes</option>
-                <option value="4">4 horas antes</option>
+        <!-- ===== HISTORIAL ===== -->
+        <div id="tab-historial" class="hidden space-y-10">
+          <section aria-labelledby="metricsTitle">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h2 id="metricsTitle" class="text-base font-semibold">Metas del piloto</h2>
+              <select id="metricsMonth" onchange="renderMetrics()" aria-label="Mes" class="field !w-auto !h-8 !text-[13px] pr-8">
+                <option value="2026-12">Diciembre 2026</option>
+                <option value="2026-11">Noviembre 2026</option>
+                <option value="2026-10">Octubre 2026</option>
               </select>
             </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 border border-line rounded-md overflow-hidden [&>div]:border-line [&>div]:p-4 lg:[&>div]:p-5">
+              <div class="border-r border-b lg:border-b-0">
+                <p class="text-[13px] text-muted">Inasistencias</p>
+                <p id="mInasistencias" class="num text-3xl font-semibold mt-2 text-moss-600">0</p>
+                <p class="text-xs text-muted mt-1">Meta 0</p>
+              </div>
+              <div class="border-b lg:border-b-0 lg:border-r">
+                <p class="text-[13px] text-muted">Confirmadas sin respaldo</p>
+                <p id="mConfirmadas" class="num text-3xl font-semibold mt-2">96%</p>
+                <p class="text-xs text-muted mt-1">Meta 95% o más</p>
+              </div>
+              <div class="border-r">
+                <p class="text-[13px] text-muted">Registradas por voz</p>
+                <p id="mPorVoz" class="num text-3xl font-semibold mt-2">86%</p>
+                <p class="text-xs text-muted mt-1">Meta 80% o más</p>
+              </div>
+              <div>
+                <p class="text-[13px] text-muted">Costo por audiencia</p>
+                <p id="mCosto" class="num text-3xl font-semibold mt-2">$0.38</p>
+                <p class="text-xs text-muted mt-1">Meta menos de US$0.50</p>
+              </div>
+            </div>
+          </section>
 
-            <div class="p-5 rounded-2xl bg-white border border-line space-y-3">
-              <h4 class="font-semibold text-sm text-ink">Contacto de respaldo</h4>
-              <p class="text-xs text-muted">Recibe llamada y SMS si no confirmas 15 min después del SMS (HU-08).</p>
-              <div>
-                <label for="backupName" class="label">Nombre</label>
-                <input id="backupName" type="text" placeholder="Ej. Lic. Roberto Díaz" value="Lic. Roberto Díaz (Socio)" class="field" />
+          <section aria-labelledby="historyTitle">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+              <h2 id="historyTitle" class="text-base font-semibold">Resultado de las alertas</h2>
+              <div class="seg overflow-x-auto no-scrollbar self-start" role="tablist">
+                <button onclick="setHistoryFilter('todas')" data-hfilter="todas" class="hfilter-btn" role="tab">Todas</button>
+                <button onclick="setHistoryFilter('confirmada')" data-hfilter="confirmada" class="hfilter-btn" role="tab">Confirmadas</button>
+                <button onclick="setHistoryFilter('escalada')" data-hfilter="escalada" class="hfilter-btn" role="tab">Escaladas</button>
+                <button onclick="setHistoryFilter('fallida')" data-hfilter="fallida" class="hfilter-btn" role="tab">Fallidas</button>
               </div>
-              <div>
-                <label for="backupPhone" class="label">Teléfono</label>
-                <input id="backupPhone" type="tel" placeholder="+1 809-555-0199" value="+1 809-555-0199" class="field" />
+            </div>
+            <div class="border border-line rounded-md overflow-hidden">
+              <div class="hidden md:grid grid-cols-[150px_minmax(0,1fr)_120px_minmax(0,1fr)] gap-4 px-4 h-9 items-center bg-hush border-b border-line text-xs font-medium text-muted">
+                <span>Fecha</span><span>Audiencia</span><span>Resultado</span><span>Detalle</span>
               </div>
-              <div class="flex gap-2 pt-1">
-                <button onclick="saveBackupContact()" class="flex-1 py-2.5 rounded-xl bg-wine-700 hover:bg-wine-600 text-white font-semibold text-sm transition">Guardar</button>
-                <button onclick="clearBackupContact()" class="px-4 py-2.5 rounded-xl border border-line text-muted hover:bg-surface text-sm font-medium transition">Quitar</button>
+              <div id="historyList" class="divide-y divide-line"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===== AJUSTES ===== -->
+        <div id="tab-config" class="hidden max-w-3xl">
+          <h2 class="lg:hidden text-base font-semibold mb-3">Ajustes</h2>
+          <div class="border border-line rounded-md divide-y divide-line">
+
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
+                <h3 class="text-sm font-semibold">Google Calendar</h3>
+                <p class="text-[13px] text-muted mt-1">Cada audiencia confirmada se crea como evento en tu calendario.</p>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <p id="calAccountLabel" class="text-sm"></p>
+                <button id="btnToggleCal" onclick="toggleCalendar()"></button>
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl bg-white border border-line space-y-3">
-              <h4 class="font-semibold text-sm text-ink">Seguridad y privacidad</h4>
-              <ul class="space-y-2 text-xs text-muted">
-                <li class="flex gap-2"><span class="mt-0.5 w-4 h-4 rounded-full bg-moss-100 text-moss-600 flex items-center justify-center shrink-0"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Nombres de cliente y contraparte cifrados en BD (RF-02.1).</li>
-                <li class="flex gap-2"><span class="mt-0.5 w-4 h-4 rounded-full bg-moss-100 text-moss-600 flex items-center justify-center shrink-0"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>A Gemini solo se envía el dictado en curso (RF-02.2).</li>
-                <li class="flex gap-2"><span class="mt-0.5 w-4 h-4 rounded-full bg-moss-100 text-moss-600 flex items-center justify-center shrink-0"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>La sesión expira tras 30 min inactiva (RF-01.3).</li>
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
+                <h3 class="text-sm font-semibold">Anticipación de la llamada</h3>
+                <p class="text-[13px] text-muted mt-1">Cambiarla reprograma todas las audiencias pendientes.</p>
+              </div>
+              <div>
+                <select id="leadTimeSelect" onchange="updateLeadTime()" aria-label="Anticipación de la llamada" class="field md:max-w-xs">
+                  <option value="1">1 hora antes</option>
+                  <option value="2" selected>2 horas antes (recomendado)</option>
+                  <option value="3">3 horas antes</option>
+                  <option value="4">4 horas antes</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
+                <h3 class="text-sm font-semibold">Contacto de respaldo</h3>
+                <p class="text-[13px] text-muted mt-1">Recibe llamada y SMS si no confirmas 15 minutos después del SMS.</p>
+              </div>
+              <div class="space-y-3 md:max-w-sm">
+                <div>
+                  <label for="backupName" class="label">Nombre</label>
+                  <input id="backupName" type="text" placeholder="Lic. Roberto Díaz" value="Lic. Roberto Díaz (Socio)" class="field" />
+                </div>
+                <div>
+                  <label for="backupPhone" class="label">Teléfono</label>
+                  <input id="backupPhone" type="tel" placeholder="+1 809-555-0199" value="+1 809-555-0199" class="field num" />
+                </div>
+                <div class="flex gap-2 pt-1">
+                  <button onclick="saveBackupContact()" class="btn btn-primary">Guardar contacto</button>
+                  <button onclick="clearBackupContact()" class="btn btn-line text-muted">Quitar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
+                <h3 class="text-sm font-semibold">Privacidad</h3>
+                <p class="text-[13px] text-muted mt-1">Cómo se protegen los datos de tus casos.</p>
+              </div>
+              <ul class="text-sm text-ink-2 space-y-2">
+                <li>Los nombres de clientes y contrapartes se guardan cifrados.</li>
+                <li>A Gemini solo se envía el dictado en curso.</li>
+                <li>La sesión se cierra tras 30 minutos sin actividad.</li>
               </ul>
-              <button onclick="logout()" class="lg:hidden w-full mt-2 py-2.5 rounded-xl border border-wine-200 text-wine-700 font-semibold text-sm">Cerrar sesión</button>
             </div>
           </div>
+          <button onclick="logout()" class="lg:hidden btn btn-line w-full mt-6">Cerrar sesión</button>
         </div>
       </main>
     </div>
 
     <!-- BARRA INFERIOR (MÓVIL) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-line px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end">
-      <button onclick="switchTab('agenda')" data-tab="agenda" class="bnav-btn flex flex-col items-center gap-0.5 py-1">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line pb-[env(safe-area-inset-bottom)] grid grid-cols-5 h-16 items-center">
+      <button onclick="switchTab('agenda')" data-tab="agenda" class="bnav-btn flex flex-col items-center gap-1">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="text-[10px] font-medium">Agenda</span>
+        <span class="text-[11px] font-medium">Agenda</span>
       </button>
-      <button onclick="switchTab('historial')" data-tab="historial" class="bnav-btn flex flex-col items-center gap-0.5 py-1">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span class="text-[10px] font-medium">Historial</span>
+      <button onclick="switchTab('historial')" data-tab="historial" class="bnav-btn flex flex-col items-center gap-1">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        <span class="text-[11px] font-medium">Historial</span>
       </button>
       <div class="flex justify-center">
-        <button onclick="openVoiceModal()" aria-label="Dictar audiencia por voz"
-          class="-mt-7 w-14 h-14 rounded-full bg-wine-700 text-white flex items-center justify-center shadow-pop border-4 border-white active:scale-95 transition">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <button onclick="openVoiceModal()" aria-label="Dictar audiencia" class="w-12 h-12 rounded-full bg-wine-700 text-white flex items-center justify-center active:bg-wine-800">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         </button>
       </div>
-      <button onclick="openEscalationSimulator()" class="bnav-btn flex flex-col items-center gap-0.5 py-1">
+      <button onclick="openEscalationSimulator()" class="bnav-btn flex flex-col items-center gap-1">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="text-[10px] font-medium">Alertas</span>
+        <span class="text-[11px] font-medium">Simular</span>
       </button>
-      <button onclick="switchTab('config')" data-tab="config" class="bnav-btn flex flex-col items-center gap-0.5 py-1">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-        <span class="text-[10px] font-medium">Ajustes</span>
-      </button>
+        <button onclick="switchTab('config')" data-tab="config" class="bnav-btn flex flex-col items-center gap-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span class="text-[11px] font-medium">Ajustes</span>
+        </button>
     </nav>
   </div>
 
-  <!-- ==================== MODAL 1: DICTADO POR VOZ (HU-03 / HU-12) ==================== -->
-  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-wine-950/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
-    <div class="sheet-in w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-pop max-h-[92dvh] overflow-y-auto no-scrollbar">
-      <div class="flex items-center justify-between">
-        <h3 id="voiceModalTitle" class="font-serif font-bold text-xl text-ink">Dictar audiencia</h3>
-        <button onclick="closeVoiceModal()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-surface text-muted hover:text-ink flex items-center justify-center">
+  <!-- ==================== DICTADO (HU-03 / HU-12) ==================== -->
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="sheet-in w-full sm:max-w-md bg-white rounded-t-lg sm:rounded-lg border border-line max-h-[92dvh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between px-5 h-14 border-b border-line">
+        <h3 id="voiceModalTitle" class="text-base font-semibold">Dictar audiencia</h3>
+        <button onclick="closeVoiceModal()" aria-label="Cerrar" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <div class="text-center pt-6 pb-2">
-        <p id="voiceStatusText" class="text-sm font-semibold text-wine-600">Listo para escuchar</p>
-        <div id="voiceWave" class="wave flex items-center justify-center gap-[5px] h-16 mt-4" aria-hidden="true"></div>
-        <p id="voiceTranscriptPreview" class="font-serif italic text-[15px] text-muted mt-4 min-h-[48px] px-2 leading-relaxed">Di la fecha, hora, juzgado, cliente y contraparte.</p>
-
+      <div class="px-5 pt-6 pb-5 text-center">
+        <p id="voiceStatusText" class="num text-sm font-medium text-wine-700">Listo para escuchar</p>
+        <div id="voiceWave" class="wave flex items-center justify-center gap-[4px] h-14 mt-4" aria-hidden="true"></div>
+        <p id="voiceTranscriptPreview" class="text-[15px] text-ink-2 mt-4 min-h-[48px] leading-relaxed">Di la fecha, hora, juzgado, cliente y contraparte.</p>
         <button id="micRecordBtn" onclick="toggleVoiceRecording()" aria-label="Iniciar grabación"
-          class="rec-ring mt-6 w-20 h-20 rounded-full bg-wine-700 hover:bg-wine-600 text-white flex items-center justify-center mx-auto transition"></button>
-        <p id="micHint" class="text-xs text-muted mt-5">Toca para empezar</p>
-      </div>
-
-      <div class="space-y-2 border-t border-line pt-4 mt-5">
-        <p class="text-[11px] uppercase tracking-wider text-muted font-semibold">Ejemplos para la demo</p>
-        <button onclick="simulateDictation('completo')" class="w-full text-left p-3 rounded-xl bg-surface hover:bg-wine-50 text-xs text-ink transition">
-          <span class="text-moss-600 font-semibold">Dictado completo · </span>
-          <span class="text-muted">"Audiencia el 10 de diciembre a las 10:00 a.m. en el Segundo Juzgado Civil, cliente Constructora Caribe contra Banco Nacional."</span>
-        </button>
-        <button onclick="simulateDictation('incompleto')" class="w-full text-left p-3 rounded-xl bg-surface hover:bg-wine-50 text-xs text-ink transition">
-          <span class="text-ochre-600 font-semibold">Dictado ambiguo · </span>
-          <span class="text-muted">"Tengo audiencia el 12 de diciembre a las 3 en el Tribunal de Tierras, cliente María López."</span>
-        </button>
+          class="rec-btn mt-6 w-16 h-16 rounded-full bg-wine-700 hover:bg-wine-600 text-white flex items-center justify-center mx-auto transition-colors"></button>
+        <p id="micHint" class="text-[13px] text-muted mt-3">Toca para empezar</p>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: REVISAR Y CONFIRMAR (HU-04 / HU-13) ==================== -->
-  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-wine-950/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
-    <div class="sheet-in w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-pop max-h-[94dvh] overflow-y-auto no-scrollbar">
-      <div class="flex items-start justify-between gap-3">
+  <!-- ==================== REVISAR (HU-04 / HU-13) ==================== -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="sheet-in w-full sm:max-w-lg bg-white rounded-t-lg sm:rounded-lg border border-line max-h-[94dvh] overflow-y-auto no-scrollbar">
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-line">
         <div>
-          <h3 id="reviewModalTitle" class="font-serif font-bold text-xl text-ink">Revisar audiencia</h3>
-          <p class="text-sm text-muted mt-0.5">Revisa lo que la IA entendió y corrígelo. Nada se guarda sin tu confirmación.</p>
+          <h3 id="reviewModalTitle" class="text-base font-semibold">Revisar audiencia</h3>
+          <p class="text-[13px] text-muted mt-0.5">Corrige lo que haga falta. Nada se guarda hasta que confirmes.</p>
         </div>
-        <button onclick="closeReviewModal()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-surface text-muted hover:text-ink flex items-center justify-center shrink-0">
+        <button onclick="closeReviewModal()" aria-label="Cerrar" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <div id="reviewAlertBox" class="hidden mt-4 p-3 rounded-xl bg-ochre-100 text-xs text-ochre-600"></div>
-      <div id="reviewPastDateError" class="hidden mt-4 p-3 rounded-xl bg-wine-50 border border-wine-200 text-xs text-wine-700"></div>
+      <form id="reviewForm" onsubmit="confirmHearing(event)" class="px-5 py-5 space-y-4">
+        <div id="reviewAlertBox" class="hidden px-3 py-2.5 rounded bg-ochre-100 text-[13px] text-ochre-600"></div>
+        <div id="reviewPastDateError" class="hidden px-3 py-2.5 rounded bg-alarm-100 text-[13px] text-alarm-600"></div>
 
-      <form id="reviewForm" onsubmit="confirmHearing(event)" class="space-y-4 mt-5">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="fFecha" class="label">Fecha</label>
-            <input id="fFecha" type="date" oninput="validateReviewForm()" class="field" />
+            <input id="fFecha" type="date" oninput="validateReviewForm()" class="field num" />
           </div>
           <div>
-            <label for="fHora" class="label">Hora (AST)</label>
-            <input id="fHora" type="time" oninput="validateReviewForm()" class="field" />
+            <label for="fHora" class="label">Hora</label>
+            <input id="fHora" type="time" oninput="validateReviewForm()" class="field num" />
           </div>
         </div>
         <div>
           <label for="fJuzgado" class="label">Juzgado</label>
-          <input id="fJuzgado" type="text" oninput="validateReviewForm()" placeholder="Ej. 2do Juzgado Civil del DN" class="field" />
+          <input id="fJuzgado" type="text" oninput="validateReviewForm()" placeholder="2do Juzgado Civil del DN" class="field" />
         </div>
         <div>
-          <label for="fCliente" class="label">Cliente <span class="font-normal">· se guarda cifrado</span></label>
+          <label for="fCliente" class="label">Cliente</label>
           <input id="fCliente" type="text" oninput="validateReviewForm()" placeholder="Nombre del cliente" class="field" />
         </div>
         <div>
-          <label for="fContraparte" class="label">Contraparte <span class="font-normal">· se guarda cifrada</span></label>
+          <label for="fContraparte" class="label">Contraparte</label>
           <input id="fContraparte" type="text" oninput="validateReviewForm()" placeholder="Nombre de la contraparte" class="field" />
         </div>
+        <p class="text-xs text-muted">Cliente y contraparte se guardan cifrados.</p>
 
-        <button id="btnConfirmHearing" type="submit" disabled
-          class="w-full py-3 rounded-xl bg-wine-700 hover:bg-wine-600 text-white font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
-          Confirmar
-        </button>
+        <div class="flex gap-2 pt-1">
+          <button id="btnConfirmHearing" type="submit" disabled class="btn btn-primary flex-1 !h-10">Confirmar audiencia</button>
+          <button type="button" onclick="closeReviewModal()" class="btn btn-line !h-10">Cancelar</button>
+        </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: SIMULADOR DE ALERTA ESCALONADA (EP-03) ==================== -->
+  <!-- ==================== SIMULADOR DE ALERTA (EP-03) ==================== -->
   <div id="escalationModal" class="hidden fixed inset-0 z-50 bg-wine-950 text-white overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="escTitle">
-    <button onclick="closeEscalationSimulator()" aria-label="Cerrar simulador" class="fixed top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-    <div class="min-h-dvh max-w-5xl mx-auto px-5 py-10 lg:py-16 flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-16">
-      <!-- Teléfono / pantalla de llamada -->
-      <div class="w-full max-w-sm mx-auto lg:mx-0 shrink-0">
-        <div id="escCard" class="rounded-[2rem] bg-wine-900 border border-white/10 p-6 shadow-pop min-h-[560px] flex flex-col"></div>
+    <button onclick="closeEscalationSimulator()" class="fixed top-4 right-4 z-10 h-9 px-3 rounded border border-white/20 hover:bg-white/10 text-sm font-medium">Cerrar</button>
+    <div class="min-h-dvh max-w-5xl mx-auto px-5 py-14 lg:py-16 flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-20">
+      <div class="w-full max-w-[340px] mx-auto lg:mx-0 shrink-0">
+        <div id="escCard" class="rounded-[28px] bg-wine-900 border border-white/10 p-6 min-h-[580px] flex flex-col"></div>
       </div>
-      <!-- Línea de tiempo (escritorio) -->
-      <div class="hidden lg:block flex-1">
-        <p class="text-ochre-400 font-semibold text-sm">Simulador · EP-03</p>
-        <h2 class="font-serif font-bold text-4xl mt-1">La alerta escalonada</h2>
-        <p class="text-white/60 text-sm mt-2 mb-8 max-w-md">Así avanza Lexia cuando la abogada no confirma. Usa los botones del teléfono para recorrer cada paso.</p>
-        <ol id="ladderEsc" class="relative"></ol>
+      <div class="hidden lg:block flex-1 max-w-md">
+        <p class="text-sm text-white/55">Simulación</p>
+        <h2 class="text-3xl font-semibold tracking-tight mt-1">Así escala una alerta</h2>
+        <p class="text-white/60 text-[15px] mt-3 mb-10 leading-relaxed">Usa los botones del teléfono para ver qué pasa cuando la abogada confirma y cuando no.</p>
+        <ol id="ladderEsc"></ol>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" role="status" aria-live="polite" class="hidden fixed z-[60] left-4 right-4 bottom-24 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm px-4 py-3 rounded-xl bg-ink text-white text-sm shadow-pop flex items-center gap-2.5">
-    <span class="w-5 h-5 rounded-full bg-moss-500 flex items-center justify-center shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed z-[60] left-4 right-4 bottom-20 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm px-4 py-3 rounded-md bg-ink text-white text-sm flex items-center gap-2.5">
+    <svg class="w-4 h-4 text-moss-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#6FCF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastText"></span>
   </div>
 
-  <script src="app.js?v=2.0.0"></script>
+  <script src="app.js?v=2.1.0"></script>
 </body>
 </html>
