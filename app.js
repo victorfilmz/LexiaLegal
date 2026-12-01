@@ -318,8 +318,8 @@ function renderLadder(containerId, { active = -1, done = [] } = {}) {
     const isDone = done.includes(i);
     const dim = active >= 0 && !isActive && !isDone;
     const marker = isDone
-      ? `<span class="relative z-10 w-3 h-3 mt-1 rounded-sm bg-moss-500"></span>`
-      : `<span class="relative z-10 w-3 h-3 mt-1 rounded-sm ${isActive ? "outline outline-2 outline-offset-2 outline-wine-700" : ""}" style="background:${s.tone}"></span>`;
+      ? `<span class="relative z-10 w-3 h-3 mt-1 rounded-full bg-moss-500"></span>`
+      : `<span class="relative z-10 w-3 h-3 mt-1 rounded-full ${isActive ? "outline outline-2 outline-offset-2 outline-wine-700" : ""}" style="background:${s.tone}"></span>`;
     return `
       <li class="grid grid-cols-[60px_12px_minmax(0,1fr)] gap-x-3 ${dim ? "opacity-40" : ""}">
         <p class="num text-[13px] text-right pt-0.5 ${isActive ? "text-wine-700 font-semibold" : "text-muted"}">${s.when()}</p>
@@ -576,7 +576,7 @@ function confirmHearing(e) {
 }
 
 // ==================== EP-03: PROBAR ALERTA (DEMO) ====================
-// Solo para presentaciones: muestra lo que la abogada recibe en su teléfono.
+// Solo para presentaciones: muestra en un teléfono lo que recibe la abogada.
 function escTarget() {
   return state.hearings.find(h => h.id === escTargetId) || upcomingHearings()[0] || state.hearings[0];
 }
@@ -592,26 +592,77 @@ function closeEscalationSimulator() {
   document.getElementById("escalationModal").classList.add("hidden");
 }
 
-// Bloque común: paso, canal, mensaje y acciones
-function escRender({ step, total = 3, title, channel, message, actions }) {
-  document.getElementById("escCard").innerHTML = `
-    <p class="text-[13px] text-muted">Paso ${step} de ${total}</p>
-    <h4 class="text-lg font-semibold tracking-tight mt-0.5">${title}</h4>
-    <div class="mt-4 border border-line rounded-md overflow-hidden">
-      <div class="px-4 h-9 flex items-center bg-hush border-b border-line text-[13px] text-ink-2">${channel}</div>
-      <div class="px-4 py-4 text-[15px] leading-relaxed text-ink">${message}</div>
+// ---- Teléfono ----
+const LOGO = (cls) => `<svg class="${cls}" viewBox="0 0 124 44" role="img" aria-label="Lexia"><use href="#lexia-logo"/></svg>`;
+
+function phone(inner, { dark = false, clock = "7:00" } = {}) {
+  return `
+    <div class="w-[248px] h-[500px] rounded-[38px] bg-[#1B1718] p-[9px] mx-auto shrink-0">
+      <div class="h-full rounded-[30px] overflow-hidden flex flex-col ${dark ? "bg-wine-950 text-white" : "bg-white text-ink"}">
+        <div class="relative h-8 shrink-0 flex items-center justify-between px-6 text-[11px] font-semibold">
+          <span class="num">${clock}</span>
+          <span class="absolute left-1/2 -translate-x-1/2 top-1.5 w-[70px] h-[20px] rounded-full bg-black"></span>
+          <span class="flex items-center gap-1">
+            <svg width="14" height="9" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="20" height="10" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2.5" y="2.5" width="19" height="8" rx="2" fill="currentColor"/></svg>
+          </span>
+        </div>
+        ${inner}
+      </div>
+    </div>`;
+}
+
+function smsScreen(bubbles, stamp = "7:12 a.m.") {
+  return `
+    <div class="bg-hush border-b border-line pb-2.5 pt-1 flex flex-col items-center shrink-0">
+      <span class="w-9 h-9 rounded-full bg-wine-700 text-white flex items-center justify-center font-brand font-bold">L</span>
+      <span class="text-[12px] font-semibold mt-1">Lexia</span>
     </div>
-    <div class="mt-5 flex flex-col sm:flex-row gap-2">${actions}</div>`;
+    <div class="flex-1 px-3 py-3 text-[12px] leading-snug space-y-1.5 overflow-hidden">
+      <p class="text-center text-[10px] text-muted mb-2">Hoy, ${stamp}</p>
+      ${bubbles.map(b => `<div class="max-w-[88%] rounded-2xl rounded-tl-md px-3 py-2 ${b.muted ? "bg-[#ECECEE] text-ink-2" : "bg-[#ECECEE] text-ink"}">${b.html}</div>`).join("")}
+    </div>
+    <div class="mx-3 mb-4 rounded-full border border-line px-3 py-1.5 text-[11px] text-muted shrink-0">Mensaje de texto</div>`;
+}
+
+// Bloque común: paso, título, teléfono y acciones
+function escRender({ step, total = 3, title, caption = "", device, actions }) {
+  document.getElementById("escCard").innerHTML = `
+    <div class="w-full">
+      <p class="text-[13px] text-muted">Paso ${step} de ${total}</p>
+      <h4 class="text-lg font-semibold tracking-tight mt-0.5">${title}</h4>
+      ${caption ? `<p class="text-[13px] text-muted mt-0.5">${caption}</p>` : ""}
+    </div>
+    <div class="mt-5">${device}</div>
+    <div class="mt-5 flex flex-wrap justify-center gap-2">${actions}</div>`;
 }
 
 function escRenderCall() {
   const h = escTarget();
   renderLadder("ladderEsc", { active: 0 });
+  const keys = [1, 2, 3, 4, 5, 6].map(k => k === 1
+    ? `<button onclick="escConfirmByKey1()" aria-label="Tecla 1: confirmar" class="w-11 h-11 mx-auto rounded-full bg-ochre-400 hover:bg-[#DCAD55] text-wine-950 text-lg font-semibold ring-call transition-colors">1</button>`
+    : `<span class="w-11 h-11 mx-auto rounded-full bg-white/10 text-white/80 text-lg flex items-center justify-center">${k}</span>`).join("");
   escRender({
     step: 1,
     title: `Llamada a las ${alertTime(h.hora)}`,
-    channel: "Llamada de voz al celular de la Lcda. Martínez",
-    message: `“Lcda. Martínez, tiene audiencia hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}, cliente ${esc(h.cliente).replace(/\.$/, "")}. Presione 1 para confirmar.”`,
+    caption: "Al contestar, Lexia lee los datos y pide confirmar con la tecla 1.",
+    device: phone(`
+      <div class="flex-1 flex flex-col items-center px-4 pt-4 pb-5 text-center">
+        <p class="text-[11px] text-white/55">En llamada</p>
+        ${LOGO("h-7 w-auto text-white mt-1")}
+        <p class="text-[12px] text-white/70">Alerta de audiencia</p>
+        <div class="w-full mt-4 rounded-lg bg-white/[.06] border border-white/10 px-3 py-2.5 text-left text-[12px] leading-snug">
+          <p class="font-semibold">Hoy a las ${formatTime12(h.hora)}</p>
+          <p class="text-white/75">${esc(h.juzgado)}</p>
+          <p class="text-white/75">Cliente: ${esc(h.cliente)}</p>
+        </div>
+        <p class="mt-4 text-[12px] font-semibold text-ochre-400">Presione 1 para confirmar</p>
+        <div class="grid grid-cols-3 gap-y-2.5 gap-x-3 mt-3 w-[180px]">${keys}</div>
+        <button onclick="escStepToSMS()" aria-label="Colgar sin confirmar" class="mt-auto w-12 h-12 rounded-full bg-alarm-600 hover:bg-[#C4321F] flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+      </div>`, { dark: true, clock: alertTime(h.hora).replace(/ [ap]\.m\.$/, "") }),
     actions: `
       <button onclick="escConfirmByKey1()" class="btn btn-primary">Presiona 1 y confirma</button>
       <button onclick="escStepToSMS()" class="btn btn-line">No contesta</button>`
@@ -635,13 +686,13 @@ function escStepToSMS() {
   renderLadder("ladderEsc", { active: 2, done: [0, 1] });
   escRender({
     step: 2,
-    title: "Segundo intento sin respuesta: se envía un SMS",
-    channel: "SMS de Lexia",
-    message: `
-      <p>No confirmaste la llamada de alerta.</p>
-      <p class="mt-2">Audiencia hoy, ${formatTime12(h.hora)}<br>${esc(h.juzgado)}<br>Cliente: ${esc(h.cliente)}</p>
-      <p class="mt-2">Confirma aquí: <span class="text-wine-700 font-medium underline underline-offset-2">lexia.app/c/7KQ2</span></p>
-      <p class="mt-2 text-muted text-sm">Si no confirmas en 15 minutos avisaremos a tu contacto de respaldo.</p>`,
+    title: "Segundo intento sin respuesta: llega un SMS",
+    caption: "El enlace del mensaje también confirma la audiencia.",
+    device: phone(smsScreen([
+      { html: "No confirmaste la llamada de alerta." },
+      { html: `Audiencia hoy, ${formatTime12(h.hora)}<br>${esc(h.juzgado)}<br>Cliente: ${esc(h.cliente)}<br><button onclick="escConfirmBySMS()" class="mt-1.5 font-semibold text-wine-700 underline underline-offset-2">lexia.app/c/7KQ2</button>` },
+      { html: "Si no confirmas en 15 minutos avisaremos a tu contacto de respaldo.", muted: true },
+    ]), { clock: "7:12" }),
     actions: `
       <button onclick="escConfirmBySMS()" class="btn btn-primary">Abre el enlace y confirma</button>
       <button onclick="escStepToBackup()" class="btn btn-line">Pasan 15 minutos</button>`
@@ -673,15 +724,20 @@ function escStepToBackup() {
     saveState();
     renderAll();
   }
-  renderLadder("ladderEsc", { active: hasBackup ? 3 : 4, done: hasBackup ? [0, 1, 2] : [0, 1, 2] });
+  renderLadder("ladderEsc", { active: hasBackup ? 3 : 4, done: [0, 1, 2] });
+
+  const device = hasBackup
+    ? phone(smsScreen([
+        { html: `La Lcda. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}.` },
+        { html: "Por favor, localícela. También le estamos llamando a este número." },
+      ], "7:27 a.m."), { clock: "7:27" })
+    : `<div class="w-[248px] mx-auto rounded-md border border-line px-4 py-5 text-sm text-ink-2 text-center">No hay contacto de respaldo registrado. La alerta queda como fallida en el historial.</div>`;
 
   escRender({
     step: 3,
-    title: hasBackup ? `Se avisa a ${esc(backupName)}` : "Nadie confirmó la alerta",
-    channel: hasBackup ? `Llamada y SMS al ${esc(state.backupContact.phone)}` : "Resultado",
-    message: hasBackup
-      ? `“La Lcda. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}. Por favor, localícela.”`
-      : "No hay contacto de respaldo registrado, así que la alerta queda como fallida en el historial.",
+    title: hasBackup ? "Se avisa al contacto de respaldo" : "Nadie confirmó la alerta",
+    caption: hasBackup ? `Teléfono de ${esc(backupName)}, ${esc(state.backupContact.phone)}` : "",
+    device,
     actions: `
       <button onclick="closeEscalationSimulator(); switchTab('historial');" class="btn btn-primary">Ver en el historial</button>
       <button onclick="closeEscalationSimulator()" class="btn btn-line">Cerrar</button>`
@@ -724,7 +780,7 @@ function renderHistory() {
         <p class="font-medium">${esc(h.juzgado)}</p>
         <p class="text-[13px] text-muted">${esc(h.cliente)}</p>
       </div>
-      <p class="flex items-center gap-2 font-medium" style="color:${st.color}"><span class="w-2 h-2 rounded-sm" style="background:${st.color}"></span>${st.label}</p>
+      <p class="flex items-center gap-2 font-medium" style="color:${st.color}"><span class="w-2 h-2 rounded-full" style="background:${st.color}"></span>${st.label}</p>
       <p class="text-[13px] text-ink-2">${esc(h.alertDetail)}</p>
     </div>`;
   }).join("");
@@ -754,12 +810,12 @@ function syncConfigUI() {
     calLabel.innerHTML = `<span class="text-moss-600 font-medium">Vinculado</span> <span class="text-muted">dra.martinez@gmail.com</span>`;
     btnCal.textContent = "Desvincular";
     btnCal.className = "btn btn-line !h-8 !text-[13px] shrink-0";
-    desk.innerHTML = `<span class="w-2 h-2 rounded-sm bg-moss-500"></span><span class="text-ink-2">Google Calendar vinculado</span>`;
+    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Google Calendar vinculado</span>`;
   } else {
     calLabel.innerHTML = `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Las audiencias no se agregan a tu calendario.</span>`;
     btnCal.textContent = "Vincular";
     btnCal.className = "btn btn-primary !h-8 !text-[13px] shrink-0";
-    desk.innerHTML = `<span class="w-2 h-2 rounded-sm bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular</span>`;
+    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular</span>`;
   }
 
   document.getElementById("leadTimeSelect").value = String(state.leadTimeHours);
@@ -814,7 +870,7 @@ function renderLadderStrip() {
   el.innerHTML = LADDER.map((s, i) => `
     <li class="relative lg:pr-5">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${s.tone}"></span>
+        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.tone}"></span>
         <span class="num text-xs text-muted">${s.when()}</span>
         ${i < LADDER.length - 1 ? `<span class="hidden lg:block flex-1 h-px bg-line ml-1"></span>` : ""}
       </div>
@@ -961,8 +1017,8 @@ function renderCalendar() {
 
   const note = document.getElementById("calSyncNote");
   note.innerHTML = state.calendarLinked
-    ? `<span class="w-2 h-2 rounded-sm bg-moss-500"></span><span class="text-ink-2">Sincronizado con Google Calendar</span>`
-    : `<span class="w-2 h-2 rounded-sm bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular. Las audiencias solo se ven aquí.</span>`;
+    ? `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Sincronizado con Google Calendar</span>`
+    : `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular. Las audiencias solo se ven aquí.</span>`;
 }
 
 // ==================== UTILIDADES ====================
