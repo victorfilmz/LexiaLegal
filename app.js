@@ -202,24 +202,24 @@ function renderUpcoming() {
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="text-[11px] font-extrabold text-lexia-gold">
-            <i class="far fa-calendar mr-1"></i>${formatDateES(h.fecha)} · ${formatTime12(h.hora)}
+            📅 ${formatDateES(h.fecha)} · ${formatTime12(h.hora)}
           </span>
           <h4 class="text-sm font-bold text-white mt-0.5">${h.juzgado}</h4>
         </div>
-        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${h.calendarSynced ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}">
-          ${h.calendarSynced ? '<i class="fas fa-check mr-0.5"></i>Calendar' : '<i class="fas fa-rotate mr-0.5"></i>Pendiente'}
+        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${h.calendarSynced ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}">
+          ${h.calendarSynced ? '✓ Calendar' : '↻ Pendiente'}
         </span>
       </div>
 
       <div class="p-2.5 rounded-xl bg-lexia-navy/80 border border-white/5 text-xs space-y-1">
-        <p class="text-slate-300"><span class="text-slate-500">Cliente:</span> <b class="text-white">${h.cliente}</b> <i class="fas fa-lock text-[9px] text-emerald-400 ml-1" title="Cifrado AES-256"></i></p>
+        <p class="text-slate-300"><span class="text-slate-500">Cliente:</span> <b class="text-white">${h.cliente}</b> <span class="text-[10px]" title="Cifrado AES-256">🔒</span></p>
         <p class="text-slate-300"><span class="text-slate-500">Contraparte:</span> ${h.contraparte}</p>
       </div>
 
       <div class="flex items-center justify-between pt-1">
-        <span class="text-[10px] text-slate-400"><i class="fas fa-bell text-lexia-gold mr-1"></i>Alerta ${state.leadTimeHours}h antes · ${h.origen === "voz" ? "🎙️ Voz" : "✍️ Manual"}</span>
+        <span class="text-[10px] text-slate-400">🔔 Alerta ${state.leadTimeHours}h antes · ${h.origen === "voz" ? "🎙️ Voz" : "✍️ Manual"}</span>
         <button onclick="openPostponeByVoice('${h.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-lexia-gold hover:text-lexia-navy text-[11px] font-bold text-slate-200 transition">
-          <i class="fas fa-microphone-lines mr-1"></i>Aplazar
+          🎙️ Aplazar
         </button>
       </div>
     </div>
@@ -470,16 +470,19 @@ function openEscalationSimulator() {
   document.getElementById("escBadge").textContent = "Paso 1/3 · Llamada Twilio Voice (HU-09)";
   document.getElementById("escTitle").textContent = "Llamada Entrante de Lexia";
   document.getElementById("escSubtitle").textContent = `+1 (809) 555-LEXIA · Alerta ${state.leadTimeHours}h antes`;
+  document.getElementById("escCircle").className = "w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 text-3xl ring-call";
+  document.getElementById("escCircle").textContent = "📞";
+  document.getElementById("escScriptLabel").textContent = "Locución automática (RF-09.2):";
   document.getElementById("escScript").textContent = `"Hola Dra. Martínez. Tiene audiencia hoy a las ${formatTime12(next.hora)} en ${next.juzgado}, cliente ${next.cliente}. Presione la tecla 1 para confirmar."`;
 
   document.getElementById("escActions").innerHTML = `
-    <button onclick="escConfirmByKey1()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-lexia-navy font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
-      <i class="fas fa-hashtag"></i> Presionar Tecla 1 (Confirmar)
+    <button onclick="escConfirmByKey1()" class="w-full py-3 rounded-2xl bg-emerald-500 text-lexia-navy font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
+      <span>#️⃣</span> Presionar Tecla 1 (Confirmar)
     </button>
-    <button onclick="escStepToSMS()" class="w-full py-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">
+    <button onclick="escStepToSMS()" class="w-full py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">
       Simular: No contestó / Colgó → Escalar a SMS (HU-10)
     </button>
-    <button onclick="closeEscalationSimulator()" class="text-xs text-slate-500 pt-1">Cerrar simulador</button>
+    <button onclick="closeEscalationSimulator()" class="text-xs text-slate-400 hover:text-white pt-1">Cerrar simulador</button>
   `;
 
   modal.classList.remove("hidden");
@@ -502,16 +505,19 @@ function escStepToSMS() {
   document.getElementById("escBadge").textContent = "Paso 2/3 · Escalamiento a SMS (HU-10)";
   document.getElementById("escTitle").textContent = "SMS de Confirmación Enviado";
   document.getElementById("escSubtitle").textContent = "Tras 2do intento de llamada sin respuesta (RF-10.2)";
+  document.getElementById("escCircle").className = "w-20 h-20 mx-auto rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 text-3xl";
+  document.getElementById("escCircle").textContent = "💬";
+  document.getElementById("escScriptLabel").textContent = "Mensaje SMS Twilio (RF-10.2):";
   document.getElementById("escScript").textContent = `[Twilio SMS] LEXIA ALERTA: Audiencia próxima. Confirme su asistencia aquí: https://lexia.do/c/8492 — Si no confirma en 15 min se avisará a su contacto de respaldo.`;
 
   document.getElementById("escActions").innerHTML = `
-    <button onclick="escConfirmBySMS()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-lexia-navy font-extrabold text-sm shadow-lg">
-      <i class="fas fa-link mr-1"></i> Confirmar desde Enlace SMS (RF-10.3)
+    <button onclick="escConfirmBySMS()" class="w-full py-3 rounded-2xl bg-emerald-500 text-lexia-navy font-extrabold text-sm shadow-lg">
+      🔗 Confirmar desde Enlace SMS (RF-10.3)
     </button>
-    <button onclick="escStepToBackup()" class="w-full py-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">
+    <button onclick="escStepToBackup()" class="w-full py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">
       Simular: Pasaron 15 min sin confirmar → Avisar Respaldo (HU-11)
     </button>
-    <button onclick="closeEscalationSimulator()" class="text-xs text-slate-500 pt-1">Cerrar simulador</button>
+    <button onclick="closeEscalationSimulator()" class="text-xs text-slate-400 hover:text-white pt-1">Cerrar simulador</button>
   `;
 }
 
@@ -534,7 +540,10 @@ function escStepToBackup() {
   document.getElementById("escBadge").className = "inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold uppercase tracking-wider";
   document.getElementById("escBadge").textContent = "Paso 3/3 · Aviso al Contacto de Respaldo (HU-11)";
   document.getElementById("escTitle").textContent = "Alerta Escalada al Respaldo";
-  document.getElementById("escSubtitle").textContent = `Llamando y enviando SMS a ${backupName} (${backupPhone})`;
+  document.getElementById("escSubtitle").innerHTML = `Llamando y enviando SMS a ${backupName} <span class="whitespace-nowrap">(${backupPhone})</span>`;
+  document.getElementById("escCircle").className = "w-20 h-20 mx-auto rounded-full bg-rose-500/20 border-2 border-rose-400 flex items-center justify-center text-rose-300 text-3xl";
+  document.getElementById("escCircle").textContent = "🚨";
+  document.getElementById("escScriptLabel").textContent = "Aviso urgente al respaldo (RF-11.1):";
   document.getElementById("escScript").textContent = `"URGENTE LEXIA: La Dra. Martínez no ha confirmado su audiencia próxima. Por favor localícela de inmediato."`;
 
   const next = state.hearings.find(h => h.alertStatus === "pendiente");
@@ -546,9 +555,10 @@ function escStepToBackup() {
   }
 
   document.getElementById("escActions").innerHTML = `
-    <button onclick="closeEscalationSimulator(); switchTab('historial');" class="w-full py-3.5 rounded-2xl bg-lexia-gold text-lexia-navy font-extrabold text-sm">
+    <button onclick="closeEscalationSimulator(); switchTab('historial');" class="w-full py-3 rounded-2xl bg-lexia-gold text-lexia-navy font-extrabold text-sm">
       Ver Alerta Escalada en el Historial
     </button>
+    <button onclick="closeEscalationSimulator()" class="text-xs text-slate-400 hover:text-white pt-1">Cerrar simulador</button>
   `;
 }
 
@@ -623,13 +633,13 @@ function syncConfigUI() {
     calLabel.className = "text-[11px] text-emerald-400";
     btnCal.textContent = "Desvincular";
     btnCal.className = "px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold";
-    calPill.innerHTML = `<i class="fab fa-google mr-1"></i>Calendar Sync`;
+    calPill.textContent = "📅 Calendar Sync";
   } else {
     calLabel.textContent = "No vinculada (eventos no se crean)";
     calLabel.className = "text-[11px] text-amber-400";
     btnCal.textContent = "Vincular";
-    btnCal.className = "px-3 py-1.5 rounded-lg bg-emerald-500 text-lexia-navy text-xs font-bold";
-    calPill.innerHTML = `<i class="fab fa-google mr-1"></i>Sin vincular`;
+    btnCal.className = "px-3 py-1.5 rounded-lg bg-emerald-500 text-lexia-navy text-xs font-bold shrink-0";
+    calPill.textContent = "📅 Sin vincular";
   }
 
   document.getElementById("leadTimeSelect").value = String(state.leadTimeHours);

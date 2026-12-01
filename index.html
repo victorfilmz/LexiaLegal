@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Lexia Legal | Agenda Legal Inteligente (MVP Demo)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,26 +37,29 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: radial-gradient(circle at top, #18274d 0%, #070c1a 100%);
       -webkit-tap-highlight-color: transparent;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     h1, h2, h3, .font-heading { font-family: 'Outfit', sans-serif; }
     .phone-shell {
+      width: 100%;
       max-width: 430px;
-      min-height: 100dvh;
-      margin: 0 auto;
+      height: 100dvh;
       background: #0B132B;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
       position: relative;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
     @media (min-width: 500px) {
-      body { padding: 18px 0; }
+      body { padding: 12px 0; }
       .phone-shell {
-        min-height: 840px;
-        max-height: 92vh;
-        border-radius: 36px;
-        border: 6px solid #1e293b;
-        overflow: hidden;
+        height: min(760px, 94vh);
+        border-radius: 34px;
+        border: 5px solid #1e293b;
       }
     }
     .pulse-mic {
@@ -72,8 +74,8 @@
       animation: ringPulse 1.2s infinite;
     }
     @keyframes ringPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-      70% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(16, 185, 129, 0); }
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
       100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -85,19 +87,19 @@
   <div class="phone-shell">
 
     <!-- ==================== PANTALLA 0: LOGIN SEGURO (EP-05 / HU-01) ==================== -->
-    <section id="loginScreen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-[#0f1a3a] to-[#0B132B]">
-      <div class="pt-6 text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-lexia-gold to-amber-600 flex items-center justify-center text-lexia-navy text-3xl shadow-lg shadow-lexia-gold/25 mb-4">
-          <i class="fas fa-scale-balanced"></i>
+    <section id="loginScreen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto no-scrollbar bg-gradient-to-b from-[#0f1a3a] to-[#0B132B]">
+      <div class="pt-4 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-lexia-gold to-amber-600 flex items-center justify-center text-lexia-navy shadow-lg shadow-lexia-gold/25 mb-3">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l3-7 3 7a3 3 0 0 1-6 0Z"/><path d="M15 14l3-7 3 7a3 3 0 0 1-6 0Z"/><path d="M8 21h8"/></svg>
         </div>
         <h1 class="text-3xl font-extrabold tracking-tight text-white">LEXIA <span class="text-lexia-gold">LEGAL</span></h1>
         <p class="text-xs text-slate-400 mt-1">Agenda judicial por voz &amp; alertas escalonadas</p>
         <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-300 font-semibold">
-          <i class="fas fa-lock text-[10px]"></i> HTTPS · Datos cifrados AES-256 (EP-05)
+          <span>🔒</span> HTTPS · Datos cifrados AES-256 (EP-05)
         </div>
       </div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4 my-6">
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5 my-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Correo de la abogada titular</label>
           <input id="loginEmail" type="email" value="dra.martinez@despacholegal.do" required
@@ -117,12 +119,12 @@
         </button>
 
         <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-400 space-y-1">
-          <p class="font-bold text-slate-200"><i class="fas fa-graduation-cap text-lexia-gold mr-1"></i> Modo Demo para Presentación:</p>
+          <p class="font-bold text-slate-200">🎓 Modo Demo para Presentación:</p>
           <p>Credenciales precargadas listas. Si fallas 5 veces la contraseña, se activa el <b>bloqueo de 15 min</b> (RF-01.2).</p>
         </div>
       </form>
 
-      <div class="text-center text-[11px] text-slate-500 pb-2">
+      <div class="text-center text-[11px] text-slate-500 pb-1">
         Zona horaria: Santo Domingo (AST) · MVP Piloto Grupo 4
       </div>
     </section>
@@ -131,10 +133,10 @@
     <div id="appShell" class="hidden flex-1 flex flex-col h-full overflow-hidden">
 
       <!-- TOP BAR -->
-      <header class="px-4 pt-4 pb-3 bg-[#0f1a3a]/95 backdrop-blur border-b border-white/10 flex items-center justify-between shrink-0">
+      <header class="px-4 py-3 bg-[#0f1a3a]/95 backdrop-blur border-b border-white/10 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lexia-gold to-amber-600 flex items-center justify-center text-lexia-navy text-base font-black">
-            <i class="fas fa-scale-balanced"></i>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lexia-gold to-amber-600 flex items-center justify-center text-lexia-navy shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l3-7 3 7a3 3 0 0 1-6 0Z"/><path d="M15 14l3-7 3 7a3 3 0 0 1-6 0Z"/><path d="M8 21h8"/></svg>
           </div>
           <div>
             <h2 class="text-sm font-extrabold text-white leading-tight">Lexia Legal</h2>
@@ -146,46 +148,46 @@
         <div class="flex items-center gap-2">
           <button onclick="openEscalationSimulator()" title="Simular Alerta Escalonada (EP-03)"
             class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition">
-            <i class="fas fa-bell animate-bounce"></i> Probar Alerta
+            <span>🔔</span> Probar Alerta
           </button>
-          <button onclick="logout()" title="Cerrar sesión" class="w-8 h-8 rounded-lg bg-white/5 text-slate-400 hover:text-white flex items-center justify-center">
-            <i class="fas fa-right-from-bracket text-xs"></i>
+          <button onclick="logout()" aria-label="Cerrar sesión" title="Cerrar sesión"
+            class="w-8 h-8 rounded-lg bg-white/5 text-slate-300 hover:text-white flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </div>
       </header>
 
       <!-- AVISO CONTACTO DE RESPALDO FALTANTE (RF-08.2) -->
       <div id="noBackupBanner" class="hidden px-4 py-2 bg-amber-500/20 border-b border-amber-500/40 flex items-center justify-between gap-2 text-[11px] text-amber-200 shrink-0">
-        <span><i class="fas fa-triangle-exclamation mr-1"></i> Sin contacto de respaldo registrado (RF-08.2).</span>
+        <span>⚠️ Sin contacto de respaldo registrado (RF-08.2).</span>
         <button onclick="switchTab('config')" class="underline font-bold text-amber-300 whitespace-nowrap">Configurar</button>
       </div>
 
       <!-- CONTENIDO SCROLLEABLE -->
-      <main class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-4">
+      <main class="flex-1 overflow-y-auto no-scrollbar p-4 pb-28 space-y-4">
 
         <!-- ===== VISTA 1: AGENDA / INICIO ===== -->
         <div id="tab-agenda" class="space-y-4">
-          <!-- Tarjeta de Dictado Rápido -->
           <div class="p-4 rounded-2xl bg-gradient-to-br from-[#192852] to-[#111b36] border border-lexia-gold/30 shadow-lg">
             <div class="flex items-center justify-between mb-2">
               <span class="text-[10px] font-bold uppercase tracking-wider text-lexia-gold">EP-01 · Dictado Inteligente Gemini</span>
               <span id="calStatusPill" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
-                <i class="fab fa-google mr-1"></i>Calendar Sync
+                📅 Calendar Sync
               </span>
             </div>
             <h3 class="text-base font-bold text-white">Registra una audiencia en segundos</h3>
             <p class="text-xs text-slate-300 mt-1">Toca el micrófono, dicta los datos y Lexia extrae fecha, hora, juzgado, cliente y contraparte.</p>
             <div class="mt-3 flex gap-2">
-              <button onclick="openVoiceModal()" class="flex-1 py-2.5 rounded-xl bg-lexia-gold text-lexia-navy font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
-                <i class="fas fa-microphone"></i> Dictar por Voz
+              <button onclick="openVoiceModal()" class="flex-1 py-2.5 rounded-xl bg-lexia-gold text-lexia-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                Dictar por Voz
               </button>
               <button onclick="openManualModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition">
-                <i class="fas fa-pen"></i> Manual
+                ✍️ Manual
               </button>
             </div>
           </div>
 
-          <!-- Resumen rápido -->
           <div class="grid grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-lexia-panel border border-white/5 text-center">
               <p class="text-[10px] text-slate-400">Próximas</p>
@@ -201,7 +203,6 @@
             </div>
           </div>
 
-          <!-- Lista de Próximas Audiencias -->
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-white">Próximas Audiencias</h3>
             <span class="text-[11px] text-slate-400">Hora de Santo Domingo</span>
@@ -224,12 +225,11 @@
             </select>
           </div>
 
-          <!-- KPIs del SRS pág 11 -->
           <div class="grid grid-cols-2 gap-2.5">
             <div class="p-3 rounded-2xl bg-lexia-panel border border-emerald-500/20">
               <p class="text-[10px] text-slate-400">Inasistencias (Meta: 0)</p>
               <p id="mInasistencias" class="text-2xl font-extrabold text-emerald-400 mt-0.5">0</p>
-              <span class="text-[10px] text-emerald-300"><i class="fas fa-check-circle"></i> Meta cumplida</span>
+              <span class="text-[10px] text-emerald-300">✅ Meta cumplida</span>
             </div>
             <div class="p-3 rounded-2xl bg-lexia-panel border border-lexia-gold/20">
               <p class="text-[10px] text-slate-400">Confirmadas sin respaldo</p>
@@ -248,7 +248,6 @@
             </div>
           </div>
 
-          <!-- Filtros de Historial (RF-14.2) -->
           <div class="pt-2">
             <h3 class="text-sm font-bold text-white mb-2">Historial de Alertas (HU-14)</h3>
             <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -266,24 +265,22 @@
         <div id="tab-config" class="hidden space-y-4">
           <h3 class="text-base font-bold text-white">Configuración del Despacho</h3>
 
-          <!-- Google Calendar (HU-05) -->
           <div class="p-4 rounded-2xl bg-lexia-panel border border-white/10 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fab fa-google"></i></div>
+                <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center font-extrabold text-sm">G</div>
                 <div>
                   <h4 class="text-sm font-bold text-white">Google Calendar</h4>
                   <p id="calAccountLabel" class="text-[11px] text-emerald-400">Vinculada: dra.martinez@gmail.com</p>
                 </div>
               </div>
-              <button id="btnToggleCal" onclick="toggleCalendar()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">Desvincular</button>
+              <button id="btnToggleCal" onclick="toggleCalendar()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold shrink-0">Desvincular</button>
             </div>
             <p class="text-[11px] text-slate-400">Token OAuth almacenado cifrado (RF-05.2). Los eventos se crean en hora de Santo Domingo.</p>
           </div>
 
-          <!-- Anticipación de alerta (HU-07) -->
           <div class="p-4 rounded-2xl bg-lexia-panel border border-white/10 space-y-2.5">
-            <h4 class="text-sm font-bold text-white"><i class="fas fa-clock text-lexia-gold mr-1.5"></i>Anticipación de Alerta (HU-07)</h4>
+            <h4 class="text-sm font-bold text-white">⏱️ Anticipación de Alerta (HU-07)</h4>
             <p class="text-[11px] text-slate-400">Por defecto 2 horas antes. Cambiarlo reprograma todas las audiencias futuras.</p>
             <select id="leadTimeSelect" onchange="updateLeadTime()" class="w-full px-3 py-2.5 rounded-xl bg-lexia-navy border border-white/10 text-sm text-white">
               <option value="1">1 hora antes</option>
@@ -293,9 +290,8 @@
             </select>
           </div>
 
-          <!-- Contacto de respaldo (HU-08) -->
           <div class="p-4 rounded-2xl bg-lexia-panel border border-white/10 space-y-3">
-            <h4 class="text-sm font-bold text-white"><i class="fas fa-user-shield text-emerald-400 mr-1.5"></i>Contacto de Respaldo (HU-08)</h4>
+            <h4 class="text-sm font-bold text-white">🛡️ Contacto de Respaldo (HU-08)</h4>
             <p class="text-[11px] text-slate-400">Recibe llamada y SMS de Twilio si la abogada no confirma tras 15 min del SMS.</p>
             <input id="backupName" type="text" placeholder="Nombre (ej. Lic. Roberto Díaz)" value="Lic. Roberto Díaz (Socio)"
               class="w-full px-3 py-2.5 rounded-xl bg-lexia-navy border border-white/10 text-xs text-white" />
@@ -307,36 +303,43 @@
             </div>
           </div>
 
-          <!-- Seguridad y Privacidad (EP-05) -->
           <div class="p-4 rounded-2xl bg-lexia-panel border border-white/10 space-y-2 text-[11px] text-slate-300">
-            <h4 class="text-sm font-bold text-white"><i class="fas fa-shield-halved text-lexia-gold mr-1.5"></i>Seguridad y Privacidad (EP-05)</h4>
-            <p><i class="fas fa-check text-emerald-400 mr-1"></i> Nombres de cliente y contraparte cifrados en BD (RF-02.1).</p>
-            <p><i class="fas fa-check text-emerald-400 mr-1"></i> A Gemini solo se envía el dictado en curso (RF-02.2).</p>
-            <p><i class="fas fa-check text-emerald-400 mr-1"></i> Expiración automática de sesión tras 30 min inactivos (RF-01.3).</p>
+            <h4 class="text-sm font-bold text-white">🔒 Seguridad y Privacidad (EP-05)</h4>
+            <p>✅ Nombres de cliente y contraparte cifrados en BD (RF-02.1).</p>
+            <p>✅ A Gemini solo se envía el dictado en curso (RF-02.2).</p>
+            <p>✅ Expiración automática de sesión tras 30 min inactivos (RF-01.3).</p>
           </div>
         </div>
 
       </main>
 
-      <!-- BOTTOM NAVIGATION BAR (MOBILE-FIRST) -->
-      <nav class="absolute bottom-0 inset-x-0 bg-[#0f1a3a]/95 backdrop-blur border-t border-white/10 px-4 py-2 flex items-center justify-around z-30">
+      <!-- BOTTOM NAVIGATION BAR (5 SLOTS SIMÉTRICOS: MICRÓFONO CENTRADO EXACTO) -->
+      <nav class="absolute bottom-0 inset-x-0 bg-[#0f1a3a]/95 backdrop-blur border-t border-white/10 px-2 py-2 grid grid-cols-5 items-center z-30">
         <button onclick="switchTab('agenda')" data-tab="agenda" class="nav-btn flex flex-col items-center gap-0.5 text-lexia-gold">
-          <i class="fas fa-calendar-days text-lg"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span class="text-[10px] font-bold">Agenda</span>
         </button>
 
-        <!-- BOTÓN CENTRAL DE VOZ A UN TOQUE (RF-03.1) -->
-        <button onclick="openVoiceModal()" class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-lexia-gold to-amber-400 text-lexia-navy flex items-center justify-center text-xl shadow-xl shadow-lexia-gold/30 border-4 border-[#0B132B] active:scale-95 transition">
-          <i class="fas fa-microphone"></i>
-        </button>
-
         <button onclick="switchTab('historial')" data-tab="historial" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400">
-          <i class="fas fa-chart-line text-lg"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span class="text-[10px] font-semibold">Historial</span>
         </button>
 
+        <!-- BOTÓN CENTRAL DE VOZ A UN TOQUE (CENTRADO EXACTO) -->
+        <div class="flex justify-center">
+          <button onclick="openVoiceModal()" aria-label="Dictar audiencia por voz" title="Dictar audiencia por voz"
+            class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-lexia-gold to-amber-400 text-lexia-navy flex items-center justify-center shadow-xl shadow-lexia-gold/30 border-4 border-[#0B132B] active:scale-95 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+        </div>
+
+        <button onclick="openEscalationSimulator()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-rose-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="text-[10px] font-semibold">Alertas</span>
+        </button>
+
         <button onclick="switchTab('config')" data-tab="config" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400">
-          <i class="fas fa-sliders text-lg"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
           <span class="text-[10px] font-semibold">Ajustes</span>
         </button>
       </nav>
@@ -347,18 +350,18 @@
       <div class="w-full bg-lexia-panel border border-lexia-gold/30 rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 id="voiceModalTitle" class="text-base font-extrabold text-white">Dictar Audiencia por Voz</h3>
-          <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fas fa-times"></i></button>
+          <button onclick="closeVoiceModal()" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-white/10 text-slate-200 flex items-center justify-center font-bold">✕</button>
         </div>
 
-        <div class="text-center py-4">
-          <button id="micRecordBtn" onclick="toggleVoiceRecording()" class="w-20 h-20 rounded-full bg-gradient-to-tr from-lexia-gold to-amber-500 text-lexia-navy text-3xl flex items-center justify-center mx-auto shadow-xl transition">
-            <i class="fas fa-microphone"></i>
+        <div class="text-center py-3">
+          <button id="micRecordBtn" onclick="toggleVoiceRecording()" aria-label="Iniciar grabación"
+            class="w-20 h-20 rounded-full bg-gradient-to-tr from-lexia-gold to-amber-500 text-lexia-navy flex items-center justify-center mx-auto shadow-xl transition">
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           </button>
           <p id="voiceStatusText" class="text-xs text-slate-300 mt-3 font-semibold">Toca el micrófono para dictar o usa un ejemplo</p>
           <p id="voiceTranscriptPreview" class="text-[11px] text-lexia-goldLight italic mt-2 min-h-[28px] px-2"></p>
         </div>
 
-        <!-- Ejemplos rápidos para la presentación (garantizan 0 fallos frente a la profesora) -->
         <div class="space-y-2 border-t border-white/10 pt-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Simular dictado (para demo en vivo):</p>
           <button onclick="simulateDictation('completo')" class="w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] text-slate-200 border border-white/5">
@@ -373,13 +376,13 @@
 
     <!-- ==================== MODAL 2: REVISIÓN Y CONFIRMACIÓN (HU-04 / HU-13) ==================== -->
     <div id="reviewModal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-      <div class="w-full max-h-[90%] overflow-y-auto no-scrollbar bg-lexia-panel border border-white/15 rounded-3xl p-5 space-y-3">
+      <div class="w-full max-h-[92%] overflow-y-auto no-scrollbar bg-lexia-panel border border-white/15 rounded-3xl p-5 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h3 id="reviewModalTitle" class="text-base font-extrabold text-white">Revisar y Confirmar (HU-04)</h3>
             <p class="text-[11px] text-slate-400">Verifica los datos extraídos antes de guardar</p>
           </div>
-          <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center"><i class="fas fa-times"></i></button>
+          <button onclick="closeReviewModal()" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-white/10 text-slate-200 flex items-center justify-center font-bold">✕</button>
         </div>
 
         <div id="reviewAlertBox" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200"></div>
@@ -424,44 +427,36 @@
     </div>
 
     <!-- ==================== MODAL 3: SIMULADOR DE ALERTA ESCALONADA (EP-03) ==================== -->
-    <div id="escalationModal" class="hidden absolute inset-0 z-50 bg-[#050814]/95 backdrop-blur-md flex flex-col justify-between p-6 text-center">
-      <div class="pt-4">
+    <div id="escalationModal" class="hidden absolute inset-0 z-50 bg-[#050814]/95 backdrop-blur-md flex flex-col justify-between p-5 text-center overflow-y-auto no-scrollbar">
+      <div class="pt-2">
         <span id="escBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
           Paso 1/3 · Llamada Twilio Voice (HU-09)
         </span>
-        <h3 id="escTitle" class="text-2xl font-extrabold text-white mt-3">Llamada Entrante de Lexia</h3>
+        <h3 id="escTitle" class="text-xl font-extrabold text-white mt-2.5">Llamada Entrante de Lexia</h3>
         <p id="escSubtitle" class="text-xs text-slate-400 mt-1">+1 (809) 555-LEXIA · Alerta 2h antes</p>
       </div>
 
-      <div id="escBody" class="my-auto py-6 space-y-4">
-        <div class="w-24 h-24 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 text-4xl ring-call">
-          <i class="fas fa-phone-volume"></i>
+      <div id="escBody" class="my-auto py-4 space-y-4">
+        <div id="escCircle" class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-400 text-3xl ring-call">
+          📞
         </div>
         <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-left text-xs text-slate-200 space-y-1">
-          <p class="text-[10px] uppercase text-lexia-gold font-bold">Locución automática (RF-09.2):</p>
+          <p id="escScriptLabel" class="text-[10px] uppercase text-lexia-gold font-bold">Locución automática (RF-09.2):</p>
           <p id="escScript">"Hola Dra. Martínez. Tiene audiencia hoy a las 10:00 a.m. en la 1ra Sala Civil, caso Constructora Caribe. Presione la tecla 1 para confirmar."</p>
         </div>
       </div>
 
-      <div id="escActions" class="space-y-2.5 pb-4">
-        <button onclick="escConfirmByKey1()" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-lexia-navy font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
-          <i class="fas fa-hashtag"></i> Presionar Tecla 1 (Confirmar)
-        </button>
-        <button onclick="escStepToSMS()" class="w-full py-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">
-          Simular: No contestó / Colgó → Escalar a SMS (HU-10)
-        </button>
-        <button onclick="closeEscalationSimulator()" class="text-xs text-slate-500 pt-1">Cerrar simulador</button>
-      </div>
+      <div id="escActions" class="space-y-2 pb-2"></div>
     </div>
 
-    <!-- TOAST -->
-    <div id="toast" class="hidden absolute top-16 left-4 right-4 z-50 px-4 py-3 rounded-xl bg-emerald-500 text-lexia-navy font-bold text-xs shadow-xl flex items-center gap-2">
-      <i class="fas fa-check-circle"></i>
+    <!-- TOAST (Ubicado abajo sobre la barra para no tapar encabezados) -->
+    <div id="toast" class="hidden absolute bottom-20 left-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-lexia-navy font-bold text-xs shadow-xl flex items-center gap-2">
+      <span>✅</span>
       <span id="toastText"></span>
     </div>
 
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=1.1.0"></script>
 </body>
 </html>
