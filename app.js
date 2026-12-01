@@ -119,6 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const today = new Date().toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
   document.querySelectorAll(".todayLabel").forEach(el => (el.textContent = capitalize(today)));
   buildWave();
+  if (window.innerWidth < 1024) document.getElementById("ladderBox")?.removeAttribute("open");
   setMicButton(false);
   setHistoryFilter(historyFilter);
   switchTab("agenda");
@@ -204,7 +205,8 @@ function renderAll() {
   renderUpcoming();
   renderHistory();
   renderMetrics();
-  renderLadder("ladderAgenda");
+  renderLadderStrip();
+  renderMiniCal();
   renderCalendar();
   syncConfigUI();
 }
@@ -799,6 +801,50 @@ function clearBackupContact() {
   saveState();
   syncConfigUI();
   showToast("Contacto de respaldo eliminado.");
+}
+
+// ==================== ESCALERA HORIZONTAL (pie de la Agenda) ====================
+function renderLadderStrip() {
+  const el = document.getElementById("ladderAgenda");
+  if (!el) return;
+  el.innerHTML = LADDER.map((s, i) => `
+    <li class="relative lg:pr-5">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${s.tone}"></span>
+        <span class="num text-xs text-muted">${s.when()}</span>
+        ${i < LADDER.length - 1 ? `<span class="hidden lg:block flex-1 h-px bg-line ml-1"></span>` : ""}
+      </div>
+      <p class="text-sm font-semibold mt-2">${s.title}</p>
+      <p class="text-[13px] text-muted mt-0.5 leading-snug">${s.desc}</p>
+    </li>`).join("");
+}
+
+// ==================== MINI CALENDARIO DEL MES ====================
+function renderMiniCal() {
+  const box = document.getElementById("miniCal");
+  if (!box) return;
+  const today = parseISODate(todayISO());
+  const y = today.getFullYear(), m = today.getMonth();
+  document.getElementById("miniCalTitle").textContent = `${capitalize(MONTHS_LONG[m])} ${y}`;
+
+  const first = new Date(y, m, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const byDay = {};
+  state.hearings.forEach(h => { byDay[h.fecha] = (byDay[h.fecha] || 0) + 1; });
+
+  let cells = WEEK_LETTERS.map(l => `<span class="text-[11px] text-muted text-center pb-1">${l}</span>`).join("");
+  cells += Array.from({ length: lead }, () => `<span></span>`).join("");
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = toISO(new Date(y, m, d));
+    const isToday = iso === todayISO();
+    const has = byDay[iso];
+    const cls = has
+      ? "bg-wine-700 text-white font-semibold hover:bg-wine-600"
+      : isToday ? "text-wine-700 font-semibold ring-1 ring-wine-700" : "text-ink-2 hover:bg-hush";
+    cells += `<button onclick="switchTab('calendario'); calSelect('${iso}')" class="num w-8 h-8 mx-auto rounded-full text-[13px] flex items-center justify-center transition-colors ${cls}" aria-label="${formatDateLong(iso)}${has ? `, ${has} audiencia${has > 1 ? "s" : ""}` : ""}">${d}</button>`;
+  }
+  box.innerHTML = `<div class="grid grid-cols-7 gap-y-1">${cells}</div>`;
 }
 
 // ==================== CALENDARIO (vista semanal) ====================
