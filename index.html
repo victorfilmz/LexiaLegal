@@ -27,7 +27,7 @@
             line: '#E4E4E7',
             hush: '#F7F7F8',
           },
-          borderRadius: { DEFAULT: '4px', md: '6px', lg: '8px' },
+          borderRadius: { DEFAULT: '6px', md: '10px', lg: '14px' },
         }
       }
     }
@@ -41,14 +41,14 @@
     :focus-visible { outline: 2px solid #6B2133; outline-offset: 2px; }
 
     .field {
-      width: 100%; height: 40px; padding: 0 .75rem; border-radius: 4px;
+      width: 100%; height: 40px; padding: 0 .75rem; border-radius: 6px;
       background: #fff; border: 1px solid #D4D4D8; color: #18181B; font-size: 14px;
     }
     .field:focus { outline: none; border-color: #6B2133; box-shadow: 0 0 0 1px #6B2133; }
     .field.is-missing { border-color: #B7791F; background: #FFFBF3; }
     .label { display:block; font-size: 13px; font-weight: 500; color: #3F3F46; margin-bottom: 6px; }
 
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; height: 38px; padding: 0 14px; border-radius: 4px; font-size: 14px; font-weight: 600; transition: background-color .12s, border-color .12s, color .12s; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; height: 38px; padding: 0 14px; border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color .12s, border-color .12s, color .12s; }
     .btn-primary { background: #6B2133; color: #fff; }
     .btn-primary:hover { background: #7E2A3E; }
     .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
@@ -63,7 +63,7 @@
     .bnav-btn[aria-current="page"] { color: #6B2133; }
 
     /* Segmentado */
-    .seg { display:inline-flex; border: 1px solid #D4D4D8; border-radius: 4px; overflow: hidden; }
+    .seg { display:inline-flex; border: 1px solid #D4D4D8; border-radius: 6px; overflow: hidden; }
     .seg button { padding: 6px 12px; font-size: 13px; font-weight: 500; color: #3F3F46; background:#fff; white-space: nowrap; }
     .seg button + button { border-left: 1px solid #D4D4D8; }
     .seg button[aria-selected="true"] { background: #18181B; color: #fff; }
@@ -140,7 +140,7 @@
       </div>
 
       <div class="px-3 mt-2">
-        <button onclick="openVoiceModal()" class="w-full h-10 rounded bg-ochre-500 hover:bg-ochre-400 text-wine-950 font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+        <button onclick="openVoiceModal()" class="w-full h-10 rounded bg-[#E2B356] hover:bg-[#EBC171] text-wine-950 font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           Dictar audiencia
         </button>
@@ -168,7 +168,7 @@
       <div class="px-3 mt-6 pt-4 border-t border-white/10">
         <button onclick="openEscalationSimulator()" class="snav-btn w-full h-9 flex items-center gap-3 px-3 rounded font-medium text-sm transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Probar alerta <span class="text-white/45 font-normal">(Demo)</span>
+          <span>Probar alerta <span class="text-white/45 font-normal">(Demo)</span></span>
         </button>
       </div>
 
@@ -225,7 +225,7 @@
                 <h2 id="docketTitle" class="text-base font-semibold">Próximas audiencias</h2>
                 <button onclick="openManualModal()" class="btn btn-line !h-8 !px-3 !text-[13px] whitespace-nowrap">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Agregar<span class="hidden sm:inline">&nbsp;manualmente</span>
+                  <span>Agregar<span class="hidden sm:inline"> manualmente</span></span>
                 </button>
               </div>
               <div id="upcomingList" class="border border-line rounded-md overflow-hidden"></div>
@@ -241,12 +241,26 @@
               </dl>
             </section>
 
-            <section aria-labelledby="ladderTitle">
-              <h2 id="ladderTitle" class="text-base font-semibold">Si no confirmas</h2>
-              <p class="text-[13px] text-muted mt-1 mb-5">Lexia sigue insistiendo hasta que alguien responda.</p>
-              <ol id="ladderAgenda"></ol>
+            <section aria-labelledby="miniCalTitle" class="hidden lg:block border border-line rounded-md p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 id="miniCalTitle" class="text-sm font-semibold"></h2>
+                <button onclick="switchTab('calendario')" class="text-[13px] font-medium text-wine-700 hover:underline underline-offset-2">Ver semana</button>
+              </div>
+              <div id="miniCal"></div>
             </section>
           </aside>
+
+          <details id="ladderBox" class="lg:col-span-2 group border-t border-line pt-5 lg:open:pt-6" open>
+            <summary class="list-none cursor-pointer flex items-baseline justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span class="text-sm font-semibold">Si no confirmas una alerta</span>
+                <span class="hidden sm:inline text-[13px] text-muted ml-2">Lexia sigue insistiendo hasta que alguien responda.</span>
+              </span>
+              <span class="text-[13px] text-muted group-open:hidden">Ver pasos</span>
+              <span class="text-[13px] text-muted hidden group-open:inline">Ocultar</span>
+            </summary>
+            <ol id="ladderAgenda" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-0"></ol>
+          </details>
         </div>
 
         <!-- ===== HISTORIAL ===== -->
