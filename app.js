@@ -808,6 +808,7 @@ function clearBackupContact() {
 
 // ==================== ESCALERA HORIZONTAL (pie de la Agenda) ====================
 function renderLadderStrip() {
+  document.querySelectorAll(".leadLabel").forEach(s => (s.textContent = `${state.leadTimeHours} h antes`));
   const el = document.getElementById("ladderAgenda");
   if (!el) return;
   el.innerHTML = LADDER.map((s, i) => `
