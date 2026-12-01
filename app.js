@@ -3,7 +3,7 @@
 // Cubre EP-01, EP-02, EP-03, EP-04 y EP-05 del SRS (Jira Proyecto KAN)
 // =========================================================================
 
-const STORAGE_KEY = "lexia_legal_demo_v1";
+const STORAGE_KEY = "lexia_legal_demo_v2";
 
 // Estado inicial realista para la presentación
 const defaultState = {
@@ -19,11 +19,11 @@ const defaultState = {
   hearings: [
     {
       id: "AUD-101",
-      fecha: "2026-12-03",
-      hora: "10:00",
-      juzgado: "1ra Sala Civil y Comercial del DN",
-      cliente: "Constructora Caribe S.R.L.",
-      contraparte: "Banco Nacional del Este",
+      fecha: "2026-12-10",
+      hora: "09:00",
+      juzgado: "Cuarta Sala Civil, D.N.",
+      cliente: "María Peña",
+      contraparte: "Inversiones Ozama, S.R.L.",
       origen: "voz",
       calendarSynced: true,
       alertStatus: "pendiente",
@@ -31,7 +31,7 @@ const defaultState = {
     },
     {
       id: "AUD-102",
-      fecha: "2026-12-05",
+      fecha: "2026-12-14",
       hora: "14:30",
       juzgado: "Tribunal de Tierras Jurisdicción Original",
       cliente: "Inversiones del Norte",
@@ -495,6 +495,9 @@ function openManualModal() {
 
 function openReviewModal(data, warningMsg = null, customTitle = null) {
   document.getElementById("reviewModalTitle").textContent = customTitle || (editingHearingId ? "Aplazar audiencia" : "Revisar audiencia");
+  document.getElementById("reviewModalSub").textContent = currentOrigin === "manual"
+    ? "Completa los datos de la audiencia. Nada se guarda hasta que confirmes."
+    : "Esto es lo que entendí del dictado. Revísalo antes de guardar.";
   document.getElementById("fFecha").value = data.fecha || "";
   document.getElementById("fHora").value = data.hora || "";
   document.getElementById("fJuzgado").value = data.juzgado || "";
@@ -607,8 +610,8 @@ function escRenderCall() {
   escRender({
     step: 1,
     title: `Llamada a las ${alertTime(h.hora)}`,
-    channel: "Llamada de voz al celular de la Dra. Martínez",
-    message: `“Dra. Martínez, tiene audiencia hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}, cliente ${esc(h.cliente).replace(/\.$/, "")}. Presione 1 para confirmar.”`,
+    channel: "Llamada de voz al celular de la Lcda. Martínez",
+    message: `“Lcda. Martínez, tiene audiencia hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}, cliente ${esc(h.cliente).replace(/\.$/, "")}. Presione 1 para confirmar.”`,
     actions: `
       <button onclick="escConfirmByKey1()" class="btn btn-primary">Presiona 1 y confirma</button>
       <button onclick="escStepToSMS()" class="btn btn-line">No contesta</button>`
@@ -637,7 +640,7 @@ function escStepToSMS() {
     message: `
       <p>No confirmaste la llamada de alerta.</p>
       <p class="mt-2">Audiencia hoy, ${formatTime12(h.hora)}<br>${esc(h.juzgado)}<br>Cliente: ${esc(h.cliente)}</p>
-      <p class="mt-2">Confirma aquí: <span class="text-wine-700 font-medium underline underline-offset-2">lexia.app/c/8492</span></p>
+      <p class="mt-2">Confirma aquí: <span class="text-wine-700 font-medium underline underline-offset-2">lexia.app/c/7KQ2</span></p>
       <p class="mt-2 text-muted text-sm">Si no confirmas en 15 minutos avisaremos a tu contacto de respaldo.</p>`,
     actions: `
       <button onclick="escConfirmBySMS()" class="btn btn-primary">Abre el enlace y confirma</button>
@@ -677,7 +680,7 @@ function escStepToBackup() {
     title: hasBackup ? `Se avisa a ${esc(backupName)}` : "Nadie confirmó la alerta",
     channel: hasBackup ? `Llamada y SMS al ${esc(state.backupContact.phone)}` : "Resultado",
     message: hasBackup
-      ? `“La Dra. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}. Por favor, localícela.”`
+      ? `“La Lcda. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}. Por favor, localícela.”`
       : "No hay contacto de respaldo registrado, así que la alerta queda como fallida en el historial.",
     actions: `
       <button onclick="closeEscalationSimulator(); switchTab('historial');" class="btn btn-primary">Ver en el historial</button>
