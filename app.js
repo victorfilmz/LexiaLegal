@@ -88,7 +88,6 @@ let isRecording = false;
 let speechRecognition = null;
 let recTimer = null;
 let escTargetId = null;
-let escAnswered = false;
 
 // ==================== ICONOS ====================
 const svg = (body, cls = "w-4 h-4", sw = 2) =>
@@ -306,27 +305,27 @@ const LADDER = [
   { when: () => "Siempre", title: "Historial", desc: "Queda registrado: confirmada, escalada o fallida.", tone: "#2E6B4E" },
 ];
 
-function renderLadder(containerId, { dark = false, active = -1, done = [] } = {}) {
+function renderLadder(containerId, { active = -1, done = [] } = {}) {
   const el = document.getElementById(containerId);
   if (!el) return;
   el.innerHTML = LADDER.map((s, i) => {
     const isLast = i === LADDER.length - 1;
     const isActive = i === active;
     const isDone = done.includes(i);
-    const dim = dark && active >= 0 && !isActive && !isDone;
+    const dim = active >= 0 && !isActive && !isDone;
     const marker = isDone
       ? `<span class="relative z-10 w-3 h-3 mt-1 rounded-sm bg-moss-500"></span>`
-      : `<span class="relative z-10 w-3 h-3 mt-1 rounded-sm ${isActive ? "outline outline-2 outline-offset-2 outline-ochre-400" : ""}" style="background:${dark && s.tone === "#6B2133" ? "#C0566C" : s.tone}"></span>`;
+      : `<span class="relative z-10 w-3 h-3 mt-1 rounded-sm ${isActive ? "outline outline-2 outline-offset-2 outline-wine-700" : ""}" style="background:${s.tone}"></span>`;
     return `
-      <li class="grid grid-cols-[68px_12px_minmax(0,1fr)] gap-x-3 ${dim ? "opacity-35" : ""} transition-opacity">
-        <p class="num text-[13px] text-right pt-0.5 ${dark ? (isActive ? "text-ochre-400 font-semibold" : "text-white/60") : "text-muted"}">${s.when()}</p>
+      <li class="grid grid-cols-[60px_12px_minmax(0,1fr)] gap-x-3 ${dim ? "opacity-40" : ""}">
+        <p class="num text-[13px] text-right pt-0.5 ${isActive ? "text-wine-700 font-semibold" : "text-muted"}">${s.when()}</p>
         <div class="relative flex justify-center">
           ${marker}
-          ${isLast ? "" : `<span class="absolute top-5 bottom-1 w-px ${dark ? "bg-white/15" : "bg-line"}"></span>`}
+          ${isLast ? "" : `<span class="absolute top-5 bottom-1 w-px bg-line"></span>`}
         </div>
         <div class="${isLast ? "" : "pb-5"}">
-          <p class="${dark ? "text-[17px]" : "text-sm"} font-semibold leading-tight">${s.title}</p>
-          <p class="text-[13px] ${dark ? "text-white/60" : "text-muted"} mt-1 leading-relaxed">${s.desc}</p>
+          <p class="text-sm font-semibold leading-tight">${s.title}</p>
+          <p class="text-[13px] text-muted mt-1 leading-relaxed">${s.desc}</p>
         </div>
       </li>`;
   }).join("");
@@ -569,7 +568,8 @@ function confirmHearing(e) {
   renderAll();
 }
 
-// ==================== EP-03: SIMULADOR DE ALERTA ====================
+// ==================== EP-03: PROBAR ALERTA (DEMO) ====================
+// Solo para presentaciones: muestra lo que la abogada recibe en su teléfono.
 function escTarget() {
   return state.hearings.find(h => h.id === escTargetId) || upcomingHearings()[0] || state.hearings[0];
 }
@@ -577,71 +577,38 @@ function escTarget() {
 function openEscalationSimulator() {
   const next = upcomingHearings()[0] || state.hearings[0];
   escTargetId = next ? next.id : null;
-  escAnswered = false;
   escRenderCall();
   document.getElementById("escalationModal").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
 }
 
 function closeEscalationSimulator() {
   document.getElementById("escalationModal").classList.add("hidden");
-  document.body.style.overflow = "";
 }
 
-function escStepLabel(n, text) {
-  return `<p class="text-xs text-white/50 text-center lg:hidden">Paso ${n} de 4: ${text}</p>`;
-}
-
-function escHearingBox(h) {
-  return `
-    <div class="rounded-md bg-white/[.06] border border-white/10 px-4 py-3 text-sm space-y-0.5">
-      <p class="num font-semibold">Hoy, ${formatTime12(h.hora)}</p>
-      <p class="text-white/75">${esc(h.juzgado)}</p>
-      <p class="text-white/75">Cliente: ${esc(h.cliente)}</p>
-    </div>`;
+// Bloque común: paso, canal, mensaje y acciones
+function escRender({ step, total = 3, title, channel, message, actions }) {
+  document.getElementById("escCard").innerHTML = `
+    <p class="text-[13px] text-muted">Paso ${step} de ${total}</p>
+    <h4 class="text-lg font-semibold tracking-tight mt-0.5">${title}</h4>
+    <div class="mt-4 border border-line rounded-md overflow-hidden">
+      <div class="px-4 h-9 flex items-center bg-hush border-b border-line text-[13px] text-ink-2">${channel}</div>
+      <div class="px-4 py-4 text-[15px] leading-relaxed text-ink">${message}</div>
+    </div>
+    <div class="mt-5 flex flex-col sm:flex-row gap-2">${actions}</div>`;
 }
 
 function escRenderCall() {
   const h = escTarget();
-  renderLadder("ladderEsc", { dark: true, active: 0 });
-  const keys = [1, 2, 3, 4, 5, 6].map(k => k === 1
-    ? `<button onclick="escConfirmByKey1()" ${escAnswered ? "" : "disabled"} aria-label="Tecla 1: confirmar" class="w-14 h-14 mx-auto rounded-full bg-ochre-500 text-wine-950 font-semibold text-xl ${escAnswered ? "ring-call hover:bg-ochre-400" : ""} disabled:cursor-not-allowed transition-colors">1</button>`
-    : `<span class="w-14 h-14 mx-auto rounded-full bg-white/10 text-white/80 text-xl flex items-center justify-center">${k}</span>`
-  ).join("");
-
-  document.getElementById("escCard").innerHTML = `
-    ${escStepLabel(1, "llamada")}
-    <div class="text-center mt-4">
-      <p class="text-xs text-white/55">${escAnswered ? "En llamada" : "Llamada entrante"}</p>
-      <p id="escTitle" class="font-brand font-bold text-4xl mt-1">Lexia</p>
-      <p class="text-sm text-white/65 mt-0.5">Alerta de audiencia</p>
-    </div>
-    <div class="mt-6">${escHearingBox(h)}</div>
-    ${escAnswered ? `<p class="text-[14px] text-white/80 text-center mt-4 leading-relaxed">“Dra. Martínez, tiene audiencia hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}. Presione 1 para confirmar.”</p>` : ""}
-    <div class="mt-6 ${escAnswered ? "" : "opacity-40"} transition-opacity">
-      <p class="text-sm font-medium text-ochre-400 text-center mb-4">Presione 1 para confirmar</p>
-      <div class="grid grid-cols-3 gap-y-3 max-w-[220px] mx-auto">${keys}</div>
-    </div>
-    <div class="mt-auto pt-8 flex justify-around">
-      ${escAnswered ? `
-        <div class="text-center">
-          <button onclick="escStepToSMS()" aria-label="Colgar sin confirmar" class="w-14 h-14 rounded-full bg-alarm-600 hover:bg-[#C4321F] flex items-center justify-center transition-colors">${ICON.phoneOff("w-6 h-6")}</button>
-          <p class="text-xs text-white/55 mt-2">Colgar sin confirmar</p>
-        </div>` : `
-        <div class="text-center">
-          <button onclick="escStepToSMS()" aria-label="Rechazar llamada" class="w-14 h-14 rounded-full bg-alarm-600 hover:bg-[#C4321F] flex items-center justify-center transition-colors">${ICON.phoneOff("w-6 h-6")}</button>
-          <p class="text-xs text-white/55 mt-2">Rechazar</p>
-        </div>
-        <div class="text-center">
-          <button onclick="escAnswer()" aria-label="Contestar llamada" class="w-14 h-14 rounded-full bg-moss-500 hover:bg-moss-600 flex items-center justify-center transition-colors ring-call">${ICON.phone("w-6 h-6")}</button>
-          <p class="text-xs text-white/55 mt-2">Contestar</p>
-        </div>`}
-    </div>`;
-}
-
-function escAnswer() {
-  escAnswered = true;
-  escRenderCall();
+  renderLadder("ladderEsc", { active: 0 });
+  escRender({
+    step: 1,
+    title: `Llamada a las ${alertTime(h.hora)}`,
+    channel: "Llamada de voz al celular de la Dra. Martínez",
+    message: `“Dra. Martínez, tiene audiencia hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}, cliente ${esc(h.cliente).replace(/\.$/, "")}. Presione 1 para confirmar.”`,
+    actions: `
+      <button onclick="escConfirmByKey1()" class="btn btn-primary">Presiona 1 y confirma</button>
+      <button onclick="escStepToSMS()" class="btn btn-line">No contesta</button>`
+  });
 }
 
 function escConfirmByKey1() {
@@ -658,28 +625,20 @@ function escConfirmByKey1() {
 
 function escStepToSMS() {
   const h = escTarget();
-  renderLadder("ladderEsc", { dark: true, active: 2, done: [0, 1] });
-  document.getElementById("escCard").innerHTML = `
-    ${escStepLabel(2, "SMS con enlace")}
-    <div class="flex flex-col items-center mt-4">
-      <span class="w-11 h-11 rounded-full bg-wine-700 flex items-center justify-center font-brand font-bold text-lg">L</span>
-      <p id="escTitle" class="font-semibold mt-2">Lexia</p>
-      <p class="num text-[11px] text-white/50">Hoy, ${alertTime(h.hora)}</p>
-    </div>
-    <div class="mt-6 space-y-2 text-sm">
-      <div class="max-w-[88%] rounded-lg rounded-tl-sm bg-white text-ink px-3.5 py-2.5">No confirmaste la llamada de alerta.</div>
-      <div class="max-w-[88%] rounded-lg rounded-tl-sm bg-white text-ink px-3.5 py-2.5">
-        <p class="num">Audiencia hoy, ${formatTime12(h.hora)}</p>
-        <p>${esc(h.juzgado)}</p>
-        <p>Cliente: ${esc(h.cliente)}</p>
-        <button onclick="escConfirmBySMS()" class="block mt-2 font-semibold text-wine-700 underline underline-offset-2">lexia.app/c/8492</button>
-      </div>
-      <div class="max-w-[88%] rounded-lg rounded-tl-sm bg-white/10 text-white/80 px-3.5 py-2.5">Si no confirmas en 15 minutos avisaremos a tu contacto de respaldo.</div>
-    </div>
-    <div class="mt-auto pt-8 space-y-2">
-      <button onclick="escConfirmBySMS()" class="w-full h-11 rounded bg-ochre-500 hover:bg-ochre-400 text-wine-950 font-semibold text-sm transition-colors">Abrir enlace y confirmar</button>
-      <button onclick="escStepToBackup()" class="w-full h-11 rounded border border-white/20 hover:bg-white/5 text-white/85 font-medium text-sm transition-colors">Dejar pasar 15 minutos</button>
-    </div>`;
+  renderLadder("ladderEsc", { active: 2, done: [0, 1] });
+  escRender({
+    step: 2,
+    title: "Segundo intento sin respuesta: se envía un SMS",
+    channel: "SMS de Lexia",
+    message: `
+      <p>No confirmaste la llamada de alerta.</p>
+      <p class="mt-2">Audiencia hoy, ${formatTime12(h.hora)}<br>${esc(h.juzgado)}<br>Cliente: ${esc(h.cliente)}</p>
+      <p class="mt-2">Confirma aquí: <span class="text-wine-700 font-medium underline underline-offset-2">lexia.app/c/8492</span></p>
+      <p class="mt-2 text-muted text-sm">Si no confirmas en 15 minutos avisaremos a tu contacto de respaldo.</p>`,
+    actions: `
+      <button onclick="escConfirmBySMS()" class="btn btn-primary">Abre el enlace y confirma</button>
+      <button onclick="escStepToBackup()" class="btn btn-line">Pasan 15 minutos</button>`
+  });
 }
 
 function escConfirmBySMS() {
@@ -698,7 +657,6 @@ function escStepToBackup() {
   const h = escTarget();
   const hasBackup = Boolean(state.backupContact);
   const backupName = hasBackup ? state.backupContact.name : "";
-  const backupPhone = hasBackup ? state.backupContact.phone : "";
 
   if (h && h.alertStatus === "pendiente") {
     h.alertStatus = hasBackup ? "escalada" : "fallida";
@@ -708,25 +666,19 @@ function escStepToBackup() {
     saveState();
     renderAll();
   }
-  renderLadder("ladderEsc", { dark: true, active: 3, done: [0, 1, 2] });
+  renderLadder("ladderEsc", { active: hasBackup ? 3 : 4, done: hasBackup ? [0, 1, 2] : [0, 1, 2] });
 
-  document.getElementById("escCard").innerHTML = `
-    ${escStepLabel(3, "contacto de respaldo")}
-    <div class="text-center mt-8">
-      <span class="w-14 h-14 mx-auto rounded-full ${hasBackup ? "bg-ochre-500 ring-call" : "bg-alarm-600"} text-wine-950 flex items-center justify-center">${ICON.user("w-6 h-6")}</span>
-      <p id="escTitle" class="text-xl font-semibold mt-4">${hasBackup ? "Avisando a tu respaldo" : "Alerta sin respuesta"}</p>
-      ${hasBackup ? `<p class="text-sm text-white/70 mt-1">${esc(backupName)}</p><p class="num text-xs text-white/50">${esc(backupPhone)}</p>` : ""}
-    </div>
-    <div class="mt-6 rounded-md bg-white/[.06] border border-white/10 px-4 py-3">
-      <p class="text-xs text-white/50 mb-1.5">${hasBackup ? "Mensaje al respaldo" : "Resultado"}</p>
-      <p class="text-[14px] text-white/85 leading-relaxed">${hasBackup
-        ? `“La Dra. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)}. Por favor, localícela.”`
-        : "No hay contacto de respaldo registrado. La alerta queda como fallida en el historial."}</p>
-    </div>
-    <div class="mt-auto pt-8 space-y-2">
-      <button onclick="closeEscalationSimulator(); switchTab('historial');" class="w-full h-11 rounded bg-ochre-500 hover:bg-ochre-400 text-wine-950 font-semibold text-sm transition-colors">Ver historial</button>
-      <button onclick="closeEscalationSimulator()" class="w-full h-11 text-sm text-white/60 hover:text-white">Cerrar</button>
-    </div>`;
+  escRender({
+    step: 3,
+    title: hasBackup ? `Se avisa a ${esc(backupName)}` : "Nadie confirmó la alerta",
+    channel: hasBackup ? `Llamada y SMS al ${esc(state.backupContact.phone)}` : "Resultado",
+    message: hasBackup
+      ? `“La Dra. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}. Por favor, localícela.”`
+      : "No hay contacto de respaldo registrado, así que la alerta queda como fallida en el historial.",
+    actions: `
+      <button onclick="closeEscalationSimulator(); switchTab('historial');" class="btn btn-primary">Ver en el historial</button>
+      <button onclick="closeEscalationSimulator()" class="btn btn-line">Cerrar</button>`
+  });
 }
 
 // ==================== EP-04: HISTORIAL Y MÉTRICAS ====================
