@@ -3,7 +3,7 @@
 // Cubre EP-01, EP-02, EP-03, EP-04 y EP-05 del SRS (Jira Proyecto KAN)
 // =========================================================================
 
-const STORAGE_KEY = "lexia_legal_demo_v2";
+const STORAGE_KEY = "lexia_legal_demo_v3";
 
 // Estado inicial realista para la presentación
 const defaultState = {
@@ -36,6 +36,42 @@ const defaultState = {
       juzgado: "Tribunal de Tierras Jurisdicción Original",
       cliente: "Inversiones del Norte",
       contraparte: "Sucesión Familia Gómez",
+      origen: "voz",
+      calendarSynced: true,
+      alertStatus: "pendiente",
+      alertDetail: "Programada 2 h antes"
+    },
+    {
+      id: "AUD-103",
+      fecha: "2026-12-11",
+      hora: "10:30",
+      juzgado: "Segundo Juzgado de Paz del D.N.",
+      cliente: "Constructora Caribe S.R.L.",
+      contraparte: "Banco Nacional del Este",
+      origen: "voz",
+      calendarSynced: true,
+      alertStatus: "pendiente",
+      alertDetail: "Programada 2 h antes"
+    },
+    {
+      id: "AUD-104",
+      fecha: "2026-12-16",
+      hora: "08:30",
+      juzgado: "Corte de Apelación Civil del D.N.",
+      cliente: "Distribuidora Ozama",
+      contraparte: "Logística Express",
+      origen: "manual",
+      calendarSynced: true,
+      alertStatus: "pendiente",
+      alertDetail: "Programada 2 h antes"
+    },
+    {
+      id: "AUD-105",
+      fecha: "2026-12-18",
+      hora: "11:00",
+      juzgado: "Tribunal Superior de Tierras",
+      cliente: "Ana Lucía Ramírez",
+      contraparte: "Inmobiliaria del Este",
       origen: "voz",
       calendarSynced: true,
       alertStatus: "pendiente",
@@ -851,6 +887,18 @@ function saveBackupContact() {
   saveState();
   syncConfigUI();
   showToast("Contacto de respaldo guardado.");
+}
+
+// Solo para la demo: vuelve a los datos de ejemplo sin cerrar la sesión
+function resetDemo() {
+  state = JSON.parse(JSON.stringify(defaultState));
+  state.authenticated = true;
+  saveState();
+  document.getElementById("backupName").value = state.backupContact.name;
+  document.getElementById("backupPhone").value = state.backupContact.phone;
+  renderAll();
+  switchTab("agenda");
+  showToast("Datos de la demo restablecidos.");
 }
 
 function clearBackupContact() {
