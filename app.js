@@ -163,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
   syncConfigUI();
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    closeAccountMenu();
     closeVoiceModal();
     closeReviewModal();
     closeEscalationSimulator();
@@ -210,7 +211,26 @@ function showApp() {
   renderAll();
 }
 
+// Menú de cuenta (menú lateral): se abre al presionar el nombre
+function toggleAccountMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById("accountMenu");
+  const open = menu.classList.contains("hidden");
+  menu.classList.toggle("hidden", !open);
+  document.getElementById("accountBtn").setAttribute("aria-expanded", String(open));
+}
+
+function closeAccountMenu() {
+  document.getElementById("accountMenu")?.classList.add("hidden");
+  document.getElementById("accountBtn")?.setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#accountMenuWrap")) closeAccountMenu();
+});
+
 function logout() {
+  closeAccountMenu();
   state.authenticated = false;
   saveState();
   document.getElementById("appShell").classList.add("hidden");
