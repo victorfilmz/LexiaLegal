@@ -108,7 +108,7 @@ async function linkGoogleCalendar() {
     renderAll();
     showToast(`Google Calendar vinculado con ${integ.gcalEmail}.`);
   } catch (e) {
-    showToast(e.message, 6000);
+    showToast(e.message, 6000, "error");
   }
 }
 

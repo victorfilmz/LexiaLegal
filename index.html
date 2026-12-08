@@ -198,7 +198,6 @@
           <button id="btnLogin" type="submit" class="btn btn-primary w-full !h-10">Iniciar sesión</button>
         </form>
 
-        <p class="mt-5 text-[13px] text-muted">Demo: las credenciales ya están cargadas.</p>
       </div>
     </div>
   </section>
@@ -296,7 +295,7 @@
         <!-- ===== AGENDA ===== -->
         <div id="tab-agenda" class="grid gap-8 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div class="min-w-0 space-y-8">
-            <section id="nextHearingCard" aria-label="Próxima audiencia"></section>
+            <section id="nextHearingCard" aria-label="Próxima audiencia más cercana"></section>
 
             <section aria-labelledby="docketTitle">
               <div class="flex items-center justify-between mb-3">
@@ -710,14 +709,14 @@
 
   <!-- TOAST -->
   <div id="toast" role="status" aria-live="polite" class="hidden fixed z-[60] left-4 right-4 bottom-20 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm px-4 py-3 rounded-md bg-ink text-white text-sm flex items-center gap-2.5">
-    <svg class="w-4 h-4 text-moss-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#6FCF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <svg id="toastIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#6FCF9E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastText"></span>
   </div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="interprete.js?v=3.2.0"></script>
-  <script src="alertas.js?v=3.2.0"></script>
-  <script src="calendario.js?v=3.2.0"></script>
-  <script src="app.js?v=3.2.0"></script>
+  <script src="interprete.js?v=3.5.0"></script>
+  <script src="alertas.js?v=3.5.0"></script>
+  <script src="calendario.js?v=3.5.0"></script>
+  <script src="app.js?v=3.5.0"></script>
 </body>
 </html>

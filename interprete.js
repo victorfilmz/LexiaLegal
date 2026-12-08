@@ -231,7 +231,12 @@ function hoyLargo(hoy = new Date()) {
   return hoy.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
-async function interpretarConGemini(texto, { soloFechaHora = false, timeoutMs = 12000 } = {}) {
+// Modelos de respaldo cuando el elegido está saturado (el nivel gratuito
+// recibe "high demand" / 503 en horas pico). Se prueban en este orden.
+const GEMINI_FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash"];
+const GEMINI_RETRY_STATUS = [429, 500, 503, 504];
+
+async function interpretarConGemini(texto, { soloFechaHora = false, presupuestoMs = 15000 } = {}) {
   const hoy = new Date();
   const prompt = `Eres el asistente de agenda de una abogada en República Dominicana.
 Hoy es ${hoyLargo(hoy)} (${todayISO()}). Zona horaria: America/Santo_Domingo.
@@ -242,10 +247,34 @@ Extrae los datos de la audiencia del dictado. Reglas:
 ${soloFechaHora ? "- Es un aplazamiento: solo importan la nueva fecha y la nueva hora; deja juzgado, cliente y contraparte en \"\".\n" : ""}
 Dictado: """${texto}"""`;
 
+  const elegido = (integ.geminiModel || GEMINI_DEFAULT_MODEL).trim();
+  const modelos = [elegido, ...GEMINI_FALLBACK_MODELS.filter(m => m !== elegido)];
+  const limite = Date.now() + presupuestoMs;
+  let ultimoError = null;
+
+  for (const model of modelos) {
+    const restante = limite - Date.now();
+    if (restante < 1500) break;
+    try {
+      const r = await llamarGemini(model, prompt, Math.min(restante, 9000));
+      r.modelo = model;
+      return r;
+    } catch (e) {
+      ultimoError = e;
+      // Solo se cambia de modelo si el problema es de saturación o si el modelo no existe;
+      // una clave inválida o un tiempo agotado no se arreglan con otro modelo.
+      const otroModelo = GEMINI_RETRY_STATUS.includes(e.status) || e.status === 404;
+      if (!otroModelo) break;
+      await new Promise(res => setTimeout(res, 400));
+    }
+  }
+  throw ultimoError || new Error("Gemini no respondió.");
+}
+
+async function llamarGemini(model, prompt, timeoutMs) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const model = (integ.geminiModel || GEMINI_DEFAULT_MODEL).trim();
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       signal: ctrl.signal,
@@ -271,7 +300,11 @@ Dictado: """${texto}"""`;
       }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data?.error?.message || `Gemini respondió ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(traducirErrorGemini(res.status, data?.error?.message));
+      err.status = res.status;
+      throw err;
+    }
     const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
     const r = JSON.parse(raw);
     return {
@@ -286,6 +319,15 @@ Dictado: """${texto}"""`;
   } finally {
     clearTimeout(timer);
   }
+}
+
+function traducirErrorGemini(status, msg) {
+  if (status === 503 || /high demand|overloaded/i.test(msg || "")) return "está saturado en este momento; intenta de nuevo en unos minutos";
+  if (status === 429) return "se alcanzó el límite gratuito por minuto. Espera un momento";
+  if (status === 400 && /api key/i.test(msg || "")) return "la clave no es válida";
+  if (status === 403) return "la clave no tiene permiso para usar Gemini";
+  if (status === 404) return "el modelo no existe o no está disponible";
+  return msg || `Gemini respondió ${status}`;
 }
 
 // Punto de entrada: intenta Gemini y, si falla, usa el intérprete local

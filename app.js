@@ -302,7 +302,7 @@ function renderUpcoming() {
   next.innerHTML = `
     <div class="border border-line rounded-md overflow-hidden">
       <div class="flex items-center justify-between px-5 h-10 bg-hush border-b border-line text-[13px]">
-        <span class="font-medium text-ink-2">Próxima audiencia</span>
+        <span class="font-semibold text-wine-700">Próxima audiencia más cercana</span>
         <span class="text-muted">${relativeDay(n.fecha)}</span>
       </div>
       <div class="p-5 sm:p-6 grid grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-7">
@@ -1235,9 +1235,10 @@ async function testGemini() {
   btn.textContent = "Probando…";
   try {
     const r = await interpretarConGemini(ejemploDictado("completo"));
-    showToast(`Gemini respondió: ${formatDateES(r.fecha)}, ${formatTime12(r.hora)}, ${r.cliente}.`);
+    const otro = r.modelo !== (integ.geminiModel || GEMINI_DEFAULT_MODEL) ? ` (con ${r.modelo}, porque el elegido estaba saturado)` : "";
+    showToast(`Gemini respondió${otro}: ${formatDateES(r.fecha)}, ${formatTime12(r.hora)}, ${r.cliente}.`, otro ? 6000 : 3500);
   } catch (e) {
-    showToast(`Gemini no respondió: ${e.name === "AbortError" ? "tiempo agotado" : e.message}`, 6000);
+    showToast(`Gemini no respondió: ${e.name === "AbortError" ? "tiempo agotado" : e.message}.`, 7000, "error");
   } finally {
     btn.disabled = false;
     btn.textContent = "Probar";
@@ -1305,7 +1306,7 @@ async function testNtfy() {
     });
     showToast("Notificaciones de prueba enviadas a ambos temas.");
   } catch (e) {
-    showToast(`No se pudo enviar: ${e.message}`, 6000);
+    showToast(`No se pudo enviar: ${e.message}`, 6000, "error");
   } finally {
     btn.disabled = false;
   }
@@ -1532,8 +1533,17 @@ function alertTime(hhmm) {
   return formatTime12(`${Math.floor(total / 60)}:${total % 60}`);
 }
 
-function showToast(msg, ms = 2800) {
+const TOAST_ICONS = {
+  ok: '<polyline points="20 6 9 17 4 12"/>',
+  error: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="7.5" x2="12" y2="12.5"/><line x1="12" y1="16" x2="12" y2="16.5"/>',
+};
+
+function showToast(msg, ms = 2800, tone = "ok") {
   const t = document.getElementById("toast");
+  const icon = document.getElementById("toastIcon");
+  icon.innerHTML = TOAST_ICONS[tone] || TOAST_ICONS.ok;
+  icon.setAttribute("stroke", tone === "error" ? "#F4A08F" : "#6FCF9E");
+  icon.setAttribute("stroke-width", tone === "error" ? "2.4" : "3");
   document.getElementById("toastText").textContent = msg;
   t.classList.remove("hidden");
   clearTimeout(window._toastTimer);
