@@ -41,6 +41,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     :focus-visible { outline: 2px solid #6B2133; outline-offset: 2px; }
 
+    body:not(.tech-mode) .tech-only { display: none !important; }
     .field {
       width: 100%; height: 40px; padding: 0 .75rem; border-radius: 6px;
       background: #fff; border: 1px solid #D4D4D8; color: #18181B; font-size: 14px;
@@ -290,7 +291,7 @@
         </div>
       </div>
 
-      <main class="flex-1 w-full max-w-[1180px] mx-auto px-4 pt-5 pb-12 lg:px-10 lg:pt-8 lg:pb-14">
+      <main class="flex-1 w-full max-w-[1180px] mx-auto px-4 pt-5 pb-28 lg:px-10 lg:pt-8 lg:pb-14">
 
         <!-- ===== AGENDA ===== -->
         <div id="tab-agenda" class="grid gap-8 lg:gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -429,7 +430,7 @@
                     <button id="btnUnlinkCal" onclick="unlinkGoogleCalendar()" class="btn btn-line !h-9 !text-[13px]">Desvincular</button>
                   </div>
                 </div>
-                <details id="gcalSetup" class="text-[13px]">
+                <details id="gcalSetup" class="tech-only text-[13px]">
                   <summary class="cursor-pointer font-medium text-ink-2">Configurar el ID de cliente de Google</summary>
                   <div class="mt-3 space-y-3 md:max-w-md">
                     <ol class="text-ink-2 space-y-1 list-decimal pl-5 leading-relaxed">
@@ -450,29 +451,6 @@
 
             <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
               <div>
-                <h3 class="text-sm font-semibold">Interpretación con Gemini</h3>
-                <p class="text-[13px] text-muted mt-1">Clave gratuita de <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-wine-700 underline underline-offset-2">Google AI Studio</a>. Se guarda solo en este navegador. Sin clave se usa el intérprete local.</p>
-              </div>
-              <div class="space-y-3 md:max-w-sm">
-                <p id="geminiStatus" class="text-sm"></p>
-                <div>
-                  <label for="geminiKey" class="label">Clave de la API</label>
-                  <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" class="field num" />
-                </div>
-                <div>
-                  <label for="geminiModel" class="label">Modelo</label>
-                  <input id="geminiModel" type="text" spellcheck="false" class="field num" />
-                </div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button onclick="saveGeminiSettings()" class="btn btn-primary">Guardar</button>
-                  <button id="btnTestGemini" onclick="testGemini()" class="btn btn-line">Probar</button>
-                  <button onclick="clearGeminiKey()" class="btn btn-line text-muted">Quitar</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
-              <div>
                 <h3 class="text-sm font-semibold">Anticipación de la llamada</h3>
                 <p class="text-[13px] text-muted mt-1">Cambiarla reprograma todas las audiencias pendientes.</p>
               </div>
@@ -483,36 +461,6 @@
                   <option value="3">3 horas antes</option>
                   <option value="4">4 horas antes</option>
                 </select>
-              </div>
-            </div>
-
-            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
-              <div>
-                <h3 class="text-sm font-semibold">Alertas al celular</h3>
-                <p class="text-[13px] text-muted mt-1">Para la demo, la llamada y el SMS llegan como notificaciones urgentes de <a href="https://ntfy.sh" target="_blank" rel="noopener" class="text-wine-700 underline underline-offset-2">ntfy</a>, gratis y sin cuenta.</p>
-              </div>
-              <div class="space-y-3">
-                <label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer">
-                  <input id="ntfyEnabled" type="checkbox" onchange="toggleNtfy()" class="w-4 h-4 accent-[#6B2133]" />
-                  Enviar las alertas al celular
-                </label>
-                <ol class="text-[13px] text-ink-2 space-y-1 list-decimal pl-5">
-                  <li>Instala la app <span class="font-medium">ntfy</span> (Google Play o App Store).</li>
-                  <li>Toca <span class="font-medium">+</span> y suscríbete al tema de la abogada.</li>
-                  <li>En el celular del contacto de respaldo, suscríbete a su tema.</li>
-                </ol>
-                <div class="grid gap-2 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:items-center text-sm">
-                  <span class="text-muted text-[13px]">Abogada</span>
-                  <code id="ntfyTopicLabel" class="num text-[13px] bg-hush border border-line rounded px-2 py-1 break-all"></code>
-                  <button onclick="copyNtfyTopic('abogada')" class="btn btn-line !h-8 !text-[13px]">Copiar</button>
-                  <span class="text-muted text-[13px]">Respaldo</span>
-                  <code id="ntfyBackupLabel" class="num text-[13px] bg-hush border border-line rounded px-2 py-1 break-all"></code>
-                  <button onclick="copyNtfyTopic('respaldo')" class="btn btn-line !h-8 !text-[13px]">Copiar</button>
-                </div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button id="btnTestNtfy" onclick="testNtfy()" class="btn btn-primary">Enviar notificación de prueba</button>
-                  <button onclick="newNtfyTopic()" class="btn btn-line text-muted">Generar temas nuevos</button>
-                </div>
               </div>
             </div>
 
@@ -549,6 +497,66 @@
               </ul>
             </div>
 
+          </div>
+
+          <!-- CONFIGURACIÓN TÉCNICA: solo se ve abriendo la app con ?tecnico (para preparar la demo) -->
+          <section class="tech-only mt-8" aria-labelledby="techTitle">
+            <h2 id="techTitle" class="text-base font-semibold">Configuración técnica</h2>
+            <p class="text-[13px] text-muted mt-1 mb-3">Solo para preparar la demostración. La abogada no ve esta sección: se abre con la dirección terminada en <code class="num bg-hush border border-line rounded px-1">?tecnico</code>.</p>
+            <div class="border border-line rounded-md divide-y divide-line">
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
+                <h3 class="text-sm font-semibold">Interpretación con Gemini</h3>
+                <p class="text-[13px] text-muted mt-1">Clave gratuita de <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-wine-700 underline underline-offset-2">Google AI Studio</a>. Se guarda solo en este navegador. Sin clave se usa el intérprete local.</p>
+              </div>
+              <div class="space-y-3 md:max-w-sm">
+                <p id="geminiStatus" class="text-sm"></p>
+                <div>
+                  <label for="geminiKey" class="label">Clave de la API</label>
+                  <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" class="field num" />
+                </div>
+                <div>
+                  <label for="geminiModel" class="label">Modelo</label>
+                  <input id="geminiModel" type="text" spellcheck="false" class="field num" />
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button onclick="saveGeminiSettings()" class="btn btn-primary">Guardar</button>
+                  <button id="btnTestGemini" onclick="testGemini()" class="btn btn-line">Probar</button>
+                  <button onclick="clearGeminiKey()" class="btn btn-line text-muted">Quitar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
+                <h3 class="text-sm font-semibold">Alertas al celular</h3>
+                <p class="text-[13px] text-muted mt-1">Para la demo, la llamada y el SMS llegan como notificaciones urgentes de <a href="https://ntfy.sh" target="_blank" rel="noopener" class="text-wine-700 underline underline-offset-2">ntfy</a>, gratis y sin cuenta.</p>
+              </div>
+              <div class="space-y-3">
+                <label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer">
+                  <input id="ntfyEnabled" type="checkbox" onchange="toggleNtfy()" class="w-4 h-4 accent-[#6B2133]" />
+                  Enviar las alertas al celular
+                </label>
+                <ol class="text-[13px] text-ink-2 space-y-1 list-decimal pl-5">
+                  <li>Instala la app <span class="font-medium">ntfy</span> (Google Play o App Store).</li>
+                  <li>Toca <span class="font-medium">+</span> y suscríbete al tema de la abogada.</li>
+                  <li>En el celular del contacto de respaldo, suscríbete a su tema.</li>
+                </ol>
+                <div class="grid gap-2 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:items-center text-sm">
+                  <span class="text-muted text-[13px]">Abogada</span>
+                  <code id="ntfyTopicLabel" class="num text-[13px] bg-hush border border-line rounded px-2 py-1 break-all"></code>
+                  <button onclick="copyNtfyTopic('abogada')" class="btn btn-line !h-8 !text-[13px]">Copiar</button>
+                  <span class="text-muted text-[13px]">Respaldo</span>
+                  <code id="ntfyBackupLabel" class="num text-[13px] bg-hush border border-line rounded px-2 py-1 break-all"></code>
+                  <button onclick="copyNtfyTopic('respaldo')" class="btn btn-line !h-8 !text-[13px]">Copiar</button>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button id="btnTestNtfy" onclick="testNtfy()" class="btn btn-primary">Enviar notificación de prueba</button>
+                  <button onclick="newNtfyTopic()" class="btn btn-line text-muted">Generar temas nuevos</button>
+                </div>
+              </div>
+            </div>
+
             <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
               <div>
                 <h3 class="text-sm font-semibold">Datos de la demo</h3>
@@ -558,23 +566,13 @@
                 <button onclick="resetDemo()" class="btn btn-line">Restablecer datos de la demo</button>
               </div>
             </div>
-          </div>
+            </div>
+            <a href="./" class="inline-block mt-3 text-[13px] font-semibold text-wine-700 hover:underline underline-offset-2">Salir de la configuración técnica</a>
+          </section>
           <button onclick="logout()" class="lg:hidden btn btn-line w-full mt-6">Cerrar sesión</button>
         </div>
       </main>
 
-      <!-- PIE DE PÁGINA: aviso de la alerta escalonada -->
-      <footer class="bg-wine-950 text-white/70 text-[13px] pb-20 lg:pb-0">
-        <div class="max-w-[1180px] mx-auto px-4 lg:px-10 py-6 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-8">
-          <p class="text-white font-semibold text-sm shrink-0">Si no confirmas una alerta</p>
-          <ol class="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-2">
-            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#C0566C] shrink-0"></span><span><span class="leadLabel num text-white">2 h antes</span>: llamada</span></li>
-            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#C0566C] shrink-0"></span><span><span class="num text-white">+5 min</span>: segundo intento</span></li>
-            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#C0566C] shrink-0"></span><span><span class="text-white">Luego</span>: SMS con enlace</span></li>
-            <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-ochre-400 shrink-0"></span><span><span class="num text-white">+15 min</span>: contacto de respaldo</span></li>
-          </ol>
-        </div>
-      </footer>
     </div>
 
     <!-- BARRA INFERIOR (MÓVIL) -->
@@ -714,9 +712,9 @@
   </div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="interprete.js?v=3.5.0"></script>
-  <script src="alertas.js?v=3.5.0"></script>
-  <script src="calendario.js?v=3.5.0"></script>
-  <script src="app.js?v=3.5.0"></script>
+  <script src="interprete.js?v=3.6.0"></script>
+  <script src="alertas.js?v=3.6.0"></script>
+  <script src="calendario.js?v=3.6.0"></script>
+  <script src="app.js?v=3.6.0"></script>
 </body>
 </html>

@@ -156,6 +156,8 @@ document.addEventListener("DOMContentLoaded", () => {
     handleRemoteConfirm(params);
     return;
   }
+  // Configuración técnica (claves y temas): solo con ?tecnico, para quien prepara la demo
+  document.body.classList.toggle("tech-mode", params.has("tecnico") || location.hash === "#tecnico");
   const today = new Date().toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
   document.querySelectorAll(".todayLabel").forEach(el => (el.textContent = capitalize(today)));
   buildWave();
@@ -213,6 +215,7 @@ function showApp() {
   document.getElementById("loginScreen").classList.add("hidden");
   document.getElementById("appShell").classList.remove("hidden");
   renderAll();
+  if (document.body.classList.contains("tech-mode")) switchTab("config");
 }
 
 // Menú de cuenta (menú lateral): se abre al presionar el nombre
@@ -1134,7 +1137,9 @@ function syncConfigUI() {
     ? `<span class="text-moss-600 font-medium">Vinculado</span> <span class="text-muted break-all">${esc(integ.gcalEmail)}</span>`
     : integ.gcalClientId
       ? `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Al confirmar se abre Calendar para guardar el evento a mano.</span>`
-      : `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Primero configura el ID de cliente.</span>`;
+      : document.body.classList.contains("tech-mode")
+        ? `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Primero configura el ID de cliente.</span>`
+        : `<span class="text-ochre-600 font-medium">Sin vincular.</span>`;
   btnCal.classList.toggle("hidden", linked);
   btnCal.disabled = !integ.gcalClientId;
   document.getElementById("btnUnlinkCal").classList.toggle("hidden", !linked);
