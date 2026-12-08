@@ -357,9 +357,9 @@ function renderLadder(containerId, { active = -1, done = [] } = {}) {
           ${marker}
           ${isLast ? "" : `<span class="absolute top-5 bottom-1 w-px bg-line"></span>`}
         </div>
-        <div class="${isLast ? "" : "pb-5"}">
+        <div class="${isLast ? "" : "pb-3.5"}">
           <p class="text-sm font-semibold leading-tight">${s.title}</p>
-          <p class="text-[13px] text-muted mt-1 leading-relaxed">${s.desc}</p>
+          <p class="text-[12.5px] text-muted mt-0.5 leading-snug">${s.desc}</p>
         </div>
       </li>`;
   }).join("");
@@ -411,7 +411,6 @@ function closeVoiceModal() {
 }
 
 // Aplazar: abre el formulario con los datos actuales para cambiar fecha y hora.
-// Dictar la nueva fecha queda como opción dentro del formulario (HU-12).
 function openPostponeEditor(id) {
   const h = state.hearings.find(x => x.id === id);
   if (!h) return;
@@ -419,17 +418,6 @@ function openPostponeEditor(id) {
   currentOrigin = "edicion";
   openReviewModal({ ...h }, null, "Aplazar audiencia");
   document.getElementById("fFecha").focus();
-}
-
-// Desde el formulario de aplazamiento: cambiar a dictar la nueva fecha
-function postponeByVoiceFromEditor() {
-  const id = editingHearingId;
-  closeReviewModal();
-  openPostponeByVoice(id);
-}
-
-function openPostponeByVoice(id) {
-  openVoiceModal(id);
 }
 
 function startRecTimer() {
@@ -635,9 +623,7 @@ function submitTypedDictation() {
 
 async function processDictation(texto) {
   const postponeId = editingHearingId;
-  document.getElementById("voiceStatusText").textContent = integ.geminiKey
-    ? "Gemini está interpretando el dictado…"
-    : "Interpretando el dictado…";
+  document.getElementById("voiceStatusText").textContent = "Interpretando el dictado…";
 
   const seq = dictationSeq;
   const started = Date.now();
@@ -651,9 +637,11 @@ async function processDictation(texto) {
   closeVoiceModal();
   editingHearingId = postponeId; // closeVoiceModal no lo borra, pero se asegura
 
-  const motor = r.motor === "gemini" ? "Gemini" : "el intérprete local";
+  // El motor (Gemini o intérprete local) solo se menciona en la configuración técnica
+  const tecnico = document.body.classList.contains("tech-mode");
+  const motor = !tecnico ? "Lexia" : r.motor === "gemini" ? "Gemini" : "el intérprete local";
   const notas = [];
-  if (r.aviso) notas.push(r.aviso);
+  if (tecnico && r.avisoTecnico) notas.push(r.avisoTecnico);
 
   if (postponeId) {
     const existing = state.hearings.find(h => h.id === postponeId) || {};
@@ -711,7 +699,6 @@ function openReviewModal(data, warningMsg = null, customTitle = null, motor = nu
     ? `Fecha actual: <span class="font-medium text-ink-2">${formatDateLong(prev.fecha)}, ${formatTime12(prev.hora)}</span>`
     : "";
   prevBox.classList.toggle("hidden", !prev);
-  document.getElementById("reviewVoiceLink").classList.toggle("hidden", currentOrigin !== "edicion");
   const tr = document.getElementById("reviewTranscript");
   tr.textContent = data.transcript ? `Dictado: “${data.transcript}”` : "";
   tr.classList.toggle("hidden", !data.transcript);
@@ -836,6 +823,7 @@ function openEscalationSimulator() {
   document.getElementById("escSubtitle").textContent = escRun.real
     ? `Las alertas llegan de verdad al celular por ntfy. Tiempos acortados para la demo: ${ESC_DEMO_SECONDS.call2} s, ${ESC_DEMO_SECONDS.sms} s y ${ESC_DEMO_SECONDS.backup} s.`
     : "Modo simulado. Activa las alertas al celular en Ajustes para recibirlas de verdad.";
+  syncCallVoiceButton();
   document.getElementById("escalationModal").classList.remove("hidden");
   escGo("call1");
 }
@@ -848,6 +836,7 @@ function closeEscalationSimulator() {
 }
 
 function escStop() {
+  stopCallVoice();
   if (!escRun) return;
   clearTimeout(escRun.timer);
   clearInterval(escRun.tick);
@@ -864,8 +853,11 @@ function escGo(stage) {
   escRun.stage = stage;
   const h = escTarget();
 
-  if (stage === "call1" || stage === "call2") escRenderCall(stage === "call2");
-  else if (stage === "sms") escRenderSMS();
+  if (stage === "call1" || stage === "call2") {
+    escRenderCall(stage === "call2");
+    speakCall(callScript(h, stage === "call2"));
+  } else stopCallVoice();
+  if (stage === "sms") escRenderSMS();
   else if (stage === "backup") escRenderBackup();
 
   if (!escRun || !escRun.real) return;
@@ -933,7 +925,9 @@ function escConfirm(canal, remoto = false) {
     saveState();
     renderAll();
   }
+  const enLlamada = escRun && (escRun.stage === "call1" || escRun.stage === "call2");
   escStop();
+  if (enLlamada) speakCall(["Gracias. Su asistencia quedó confirmada."]);
   document.getElementById("escalationModal").classList.add("hidden");
   showToast(remoto ? "Audiencia confirmada desde el celular." : "Audiencia confirmada.", remoto ? 4500 : 2800);
 }
@@ -943,8 +937,8 @@ const LOGO = (cls) => `<svg class="${cls}" viewBox="0 0 124 44" role="img" aria-
 
 function phone(inner, { dark = false, clock = "7:00" } = {}) {
   return `
-    <div class="w-[248px] h-[500px] rounded-[38px] bg-[#1B1718] p-[9px] mx-auto shrink-0">
-      <div class="h-full rounded-[30px] overflow-hidden flex flex-col ${dark ? "bg-wine-950 text-white" : "bg-white text-ink"}">
+    <div class="w-[224px] h-[452px] rounded-[34px] bg-[#1B1718] p-[8px] mx-auto shrink-0">
+      <div class="h-full rounded-[27px] overflow-hidden flex flex-col ${dark ? "bg-wine-950 text-white" : "bg-white text-ink"}">
         <div class="relative h-8 shrink-0 flex items-center justify-between px-6 text-[11px] font-semibold">
           <span class="num">${clock}</span>
           <span class="absolute left-1/2 -translate-x-1/2 top-1.5 w-[70px] h-[20px] rounded-full bg-black"></span>
@@ -972,16 +966,103 @@ function smsScreen(bubbles, stamp = "7:12 a.m.") {
 }
 
 // Bloque común: paso, título, teléfono y acciones
+// ---- Voz de la llamada: síntesis de voz del navegador (gratis, sin servicios) ----
+const CALL_VOICE_KEY = "lexia_voz_llamada_silenciada";
+let callVoiceMuted = localStorage.getItem(CALL_VOICE_KEY) === "1";
+let callVoiceSeq = 0;
+if ("speechSynthesis" in window) speechSynthesis.getVoices(); // precarga las voces
+
+function pickSpanishVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang));
+  if (!voices.length) return null;
+  const pref = ["es-DO", "es-US", "es-MX", "es-419", "es-CO", "es-ES"];
+  const score = v => {
+    const i = pref.indexOf(v.lang.replace("_", "-"));
+    return (i === -1 ? 10 : i) - (/google|natural|online|neural/i.test(v.name) ? 20 : 0);
+  };
+  return voices.slice().sort((a, b) => score(a) - score(b))[0];
+}
+function spokenTime(hhmm) {
+  const [H, M] = String(hhmm).split(":").map(Number);
+  const h12 = H % 12 || 12;
+  const base = h12 === 1 ? "a la una" : `a las ${h12}`;
+  const min = !M ? "" : M === 15 ? " y cuarto" : M === 30 ? " y media" : ` y ${M}`;
+  const part = H < 12 ? "de la mañana" : H < 13 ? "del mediodía" : H < 19 ? "de la tarde" : "de la noche";
+  return `${base}${min} ${part}`;
+}
+function spokenText(str) {
+  return String(str || "")
+    .replace(/\bD\.\s?N\.?/g, "Distrito Nacional")
+    .replace(/\bS\.\s?R\.\s?L\.?/gi, "S R L")
+    .replace(/\bS\.\s?A\.?(?=[\s,]|$)/g, "S A")
+    .replace(/\bLcda\.?/gi, "licenciada")
+    .replace(/\bLcdo\.?/gi, "licenciado")
+    .replace(/\bLic\./gi, "licenciado")
+    .replace(/\bc\/\s?/gi, "contra ")
+    .replace(/\bvs\.?\s/gi, "contra ");
+}
+function callScript(h, second = false) {
+  return [
+    second ? "Este es el segundo intento." : "",
+    "Hola, le llamamos de Lexia Legal.",
+    `Tiene una audiencia hoy ${spokenTime(h.hora)}, en ${spokenText(h.juzgado)}.`,
+    `Cliente: ${spokenText(h.cliente)}.`,
+    "Para confirmar su asistencia, presione 1.",
+  ].filter(Boolean);
+}
+function stopCallVoice() {
+  callVoiceSeq++;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+// Habla frase por frase: Chrome corta los textos largos a mitad.
+function speakCall(frases) {
+  stopCallVoice();
+  if (callVoiceMuted || !("speechSynthesis" in window)) return;
+  const seq = callVoiceSeq;
+  setTimeout(() => {
+    if (seq !== callVoiceSeq) return;
+    const voice = pickSpanishVoice();
+    frases.forEach(t => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = voice ? voice.lang : "es-US";
+      if (voice) u.voice = voice;
+      u.rate = 0.95;
+      speechSynthesis.speak(u);
+    });
+  }, 80);
+}
+function syncCallVoiceButton() {
+  const b = document.getElementById("escVoiceBtn");
+  if (!b) return;
+  const label = callVoiceMuted ? "Activar la voz de la llamada" : "Silenciar la voz de la llamada";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.setAttribute("aria-pressed", callVoiceMuted ? "true" : "false");
+  b.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>${callVoiceMuted
+    ? `<line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`
+    : `<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`}</svg>`;
+}
+function toggleCallVoice() {
+  callVoiceMuted = !callVoiceMuted;
+  localStorage.setItem(CALL_VOICE_KEY, callVoiceMuted ? "1" : "0");
+  syncCallVoiceButton();
+  if (callVoiceMuted) stopCallVoice();
+  else if (escRun && (escRun.stage === "call1" || escRun.stage === "call2")) speakCall(callScript(escTarget(), escRun.stage === "call2"));
+}
+
 function escRender({ step, total = 3, title, caption = "", device, actions }) {
   document.getElementById("escCard").innerHTML = `
-    <div class="w-full">
-      <p class="text-[13px] text-muted">Paso ${step} de ${total}</p>
-      <h4 class="text-lg font-semibold tracking-tight mt-0.5">${title}</h4>
-      ${caption ? `<p class="text-[13px] text-muted mt-0.5">${caption}</p>` : ""}
-    </div>
-    <div class="mt-5">${device}</div>
-    <p id="escLive" class="mt-4 text-[13px] text-ink-2 text-center min-h-[20px]"></p>
-    <div class="mt-3 flex flex-wrap justify-center gap-2">${actions}</div>`;
+    <div class="w-full flex flex-col md:flex-row md:items-center gap-5 md:gap-7">
+      <div class="shrink-0 order-2 md:order-1">${device}</div>
+      <div class="flex-1 min-w-0 order-1 md:order-2 text-center md:text-left">
+        <p class="text-[13px] text-muted">Paso ${step} de ${total}</p>
+        <h4 class="text-lg font-semibold tracking-tight mt-0.5">${title}</h4>
+        ${caption ? `<p class="text-[13px] text-muted mt-1">${caption}</p>` : ""}
+        <p id="escLive" class="mt-3 text-[13px] text-ink-2 min-h-[20px]"></p>
+        <div class="mt-3 flex flex-wrap justify-center md:justify-start gap-2">${actions}</div>
+      </div>
+    </div>`;
 }
 
 function escRenderCall(second = false) {
@@ -990,24 +1071,24 @@ function escRenderCall(second = false) {
   const canal = second ? "llamada2" : "llamada";
   renderLadder("ladderEsc", second ? { active: 1, done: [0] } : { active: 0 });
   const keys = [1, 2, 3, 4, 5, 6].map(k => k === 1
-    ? `<button onclick="escConfirm('${canal}')" aria-label="Tecla 1: confirmar" class="w-11 h-11 mx-auto rounded-full bg-ochre-400 hover:bg-[#DCAD55] text-wine-950 text-lg font-semibold ring-call transition-colors">1</button>`
-    : `<span class="w-11 h-11 mx-auto rounded-full bg-white/10 text-white/80 text-lg flex items-center justify-center">${k}</span>`).join("");
+    ? `<button onclick="escConfirm('${canal}')" aria-label="Tecla 1: confirmar" class="w-10 h-10 mx-auto rounded-full bg-ochre-400 hover:bg-[#DCAD55] text-wine-950 text-lg font-semibold ring-call transition-colors">1</button>`
+    : `<span class="w-10 h-10 mx-auto rounded-full bg-white/10 text-white/80 text-lg flex items-center justify-center">${k}</span>`).join("");
   escRender({
     step: 1,
     title: second ? "Segundo intento de llamada" : `Llamada a las ${alertTime(h.hora)}`,
     caption: second ? "No contestó o colgó sin confirmar: Lexia vuelve a llamar." : "Al contestar, Lexia lee los datos y pide confirmar con la tecla 1.",
     device: phone(`
-      <div class="flex-1 flex flex-col items-center px-4 pt-4 pb-5 text-center">
+      <div class="flex-1 flex flex-col items-center px-4 pt-3 pb-4 text-center">
         <p class="text-[11px] text-white/55">En llamada</p>
         ${LOGO("h-7 w-auto text-white mt-1")}
         <p class="text-[12px] text-white/70">Alerta de audiencia</p>
-        <div class="w-full mt-4 rounded-lg bg-white/[.06] border border-white/10 px-3 py-2.5 text-left text-[12px] leading-snug">
+        <div class="w-full mt-3 rounded-lg bg-white/[.06] border border-white/10 px-3 py-2.5 text-left text-[12px] leading-snug">
           <p class="font-semibold">Hoy a las ${formatTime12(h.hora)}</p>
           <p class="text-white/75">${esc(h.juzgado)}</p>
           <p class="text-white/75">Cliente: ${esc(h.cliente)}</p>
         </div>
-        <p class="mt-4 text-[12px] font-semibold text-ochre-400">Presione 1 para confirmar</p>
-        <div class="grid grid-cols-3 gap-y-2.5 gap-x-3 mt-3 w-[180px]">${keys}</div>
+        <p class="mt-3 text-[12px] font-semibold text-ochre-400">Presione 1 para confirmar</p>
+        <div class="grid grid-cols-3 gap-y-2 gap-x-3 mt-2.5 w-[168px]">${keys}</div>
         <button onclick="${hangup}" aria-label="Colgar sin confirmar" class="mt-auto w-12 h-12 rounded-full bg-alarm-600 hover:bg-[#C4321F] flex items-center justify-center transition-colors">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </button>
@@ -1056,7 +1137,7 @@ function escRenderBackup() {
         { html: `La Lcda. Martínez no ha confirmado su audiencia de hoy a las ${formatTime12(h.hora)} en ${esc(h.juzgado)}.` },
         { html: "Por favor, localícela. También le estamos llamando a este número." },
       ], "7:27 a.m."), { clock: "7:27" })
-    : `<div class="w-[248px] mx-auto rounded-md border border-line px-4 py-5 text-sm text-ink-2 text-center">No hay contacto de respaldo registrado. La alerta queda como fallida en el historial.</div>`;
+    : `<div class="w-[224px] mx-auto rounded-md border border-line px-4 py-5 text-sm text-ink-2 text-center">No hay contacto de respaldo registrado. La alerta queda como fallida en el historial.</div>`;
 
   escRender({
     step: 3,

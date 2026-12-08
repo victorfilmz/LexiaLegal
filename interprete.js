@@ -7,7 +7,9 @@
 // =========================================================================
 
 const INTEG_KEY = "lexia_integraciones_v1";
-const GEMINI_DEFAULT_MODEL = "gemini-flash-latest";
+// Extraer cinco datos de una frase es una tarea simple: el modelo "lite" responde
+// en uno o dos segundos y suele estar menos saturado que el "flash" normal.
+const GEMINI_DEFAULT_MODEL = "gemini-flash-lite-latest";
 
 // Ajustes de integraciones: se guardan aparte de los datos de la demo para que
 // "Restablecer datos de la demo" no borre la clave ni los temas de ntfy.
@@ -25,6 +27,8 @@ function loadIntegrations() {
     gcalToken: "",
     gcalTokenExp: 0,
     ...saved,
+    // El modelo anterior por defecto (más lento) se cambia por el nuevo
+    ...(saved.geminiModel === "gemini-flash-latest" || !saved.geminiModel ? { geminiModel: GEMINI_DEFAULT_MODEL } : {}),
   };
 }
 
@@ -233,10 +237,10 @@ function hoyLargo(hoy = new Date()) {
 
 // Modelos de respaldo cuando el elegido está saturado (el nivel gratuito
 // recibe "high demand" / 503 en horas pico). Se prueban en este orden.
-const GEMINI_FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash"];
+const GEMINI_FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 const GEMINI_RETRY_STATUS = [429, 500, 503, 504];
 
-async function interpretarConGemini(texto, { soloFechaHora = false, presupuestoMs = 15000 } = {}) {
+async function interpretarConGemini(texto, { soloFechaHora = false, presupuestoMs = 12000 } = {}) {
   const hoy = new Date();
   const prompt = `Eres el asistente de agenda de una abogada en República Dominicana.
 Hoy es ${hoyLargo(hoy)} (${todayISO()}). Zona horaria: America/Santo_Domingo.
@@ -256,14 +260,14 @@ Dictado: """${texto}"""`;
     const restante = limite - Date.now();
     if (restante < 1500) break;
     try {
-      const r = await llamarGemini(model, prompt, Math.min(restante, 9000));
+      const r = await llamarGemini(model, prompt, Math.min(restante, 6000));
       r.modelo = model;
       return r;
     } catch (e) {
       ultimoError = e;
-      // Solo se cambia de modelo si el problema es de saturación o si el modelo no existe;
-      // una clave inválida o un tiempo agotado no se arreglan con otro modelo.
-      const otroModelo = GEMINI_RETRY_STATUS.includes(e.status) || e.status === 404;
+      // Se cambia de modelo si está saturado, tarda demasiado o no existe;
+      // una clave inválida no se arregla con otro modelo.
+      const otroModelo = e.name === "AbortError" || GEMINI_RETRY_STATUS.includes(e.status) || e.status === 404;
       if (!otroModelo) break;
       await new Promise(res => setTimeout(res, 400));
     }
@@ -336,8 +340,11 @@ async function interpretarDictado(texto, opciones = {}) {
     try {
       return await interpretarConGemini(texto, opciones);
     } catch (e) {
+      // La abogada no ve este detalle técnico: se usa el intérprete local sin avisar.
+      // Solo se muestra en la configuración técnica (?tecnico) para quien prepara la demo.
+      console.warn("Gemini no respondió; se usó el intérprete local:", e.name === "AbortError" ? "tiempo agotado" : e.message);
       const local = interpretarLocal(texto);
-      local.aviso = `Gemini no respondió (${e.name === "AbortError" ? "tiempo agotado" : e.message}). Se usó el intérprete local.`;
+      local.avisoTecnico = `Gemini no respondió (${e.name === "AbortError" ? "tiempo agotado" : e.message}). Se usó el intérprete local.`;
       return local;
     }
   }

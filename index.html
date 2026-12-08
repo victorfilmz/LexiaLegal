@@ -681,10 +681,6 @@
           <label for="fContraparte" class="label">Contraparte</label>
           <input id="fContraparte" type="text" oninput="validateReviewForm()" placeholder="Nombre de la contraparte" class="field" />
         </div>
-        <button id="reviewVoiceLink" type="button" onclick="postponeByVoiceFromEditor()" class="hidden inline-flex items-center gap-1.5 text-[13px] font-semibold text-wine-700 hover:underline underline-offset-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          Prefiero dictar la nueva fecha
-        </button>
         <p class="text-xs text-muted">Cliente y contraparte se guardan cifrados.</p>
 
         <div class="flex gap-2 pt-1">
@@ -697,21 +693,24 @@
 
   <!-- ==================== SIMULADOR DE ALERTA (EP-03) ==================== -->
   <div id="escalationModal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="escTitle">
-    <div class="sheet-in w-full sm:max-w-3xl bg-white rounded-t-lg sm:rounded-lg border border-line max-h-[94dvh] overflow-y-auto no-scrollbar">
-      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-line">
+    <div class="sheet-in w-full sm:max-w-3xl lg:max-w-4xl bg-white rounded-t-lg sm:rounded-lg border border-line max-h-[96dvh] overflow-y-auto no-scrollbar">
+      <div class="flex items-start justify-between gap-3 px-5 py-3 border-b border-line">
         <div>
           <h3 id="escTitle" class="text-base font-semibold flex items-center gap-2">Probar alerta <span class="text-xs font-medium text-muted border border-line rounded px-1.5 py-px">Demo</span></h3>
           <p id="escSubtitle" class="text-[13px] text-muted mt-0.5"></p>
         </div>
+        <div class="flex items-center gap-1 shrink-0">
+        <button id="escVoiceBtn" onclick="toggleCallVoice()" aria-label="Silenciar la voz de la llamada" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center"></button>
         <button onclick="closeEscalationSimulator()" aria-label="Cerrar" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
+        </div>
       </div>
       <div class="grid md:grid-cols-[260px_minmax(0,1fr)]">
-        <div class="hidden md:block px-5 py-5 border-r border-line bg-hush">
+        <div class="hidden md:block px-5 py-4 border-r border-line bg-hush">
           <ol id="ladderEsc"></ol>
         </div>
-        <div id="escCard" class="px-5 py-5 flex flex-col items-center"></div>
+        <div id="escCard" class="px-5 py-4 flex flex-col items-center"></div>
       </div>
     </div>
   </div>
@@ -723,9 +722,9 @@
   </div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="interprete.js?v=3.10.0"></script>
-  <script src="alertas.js?v=3.10.0"></script>
-  <script src="calendario.js?v=3.10.0"></script>
-  <script src="app.js?v=3.10.0"></script>
+  <script src="interprete.js?v=3.13.0"></script>
+  <script src="alertas.js?v=3.13.0"></script>
+  <script src="calendario.js?v=3.13.0"></script>
+  <script src="app.js?v=3.13.0"></script>
 </body>
 </html>
