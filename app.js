@@ -1597,7 +1597,7 @@ function renderMiniCal() {
 // ==================== CALENDARIO (vista semanal) ====================
 const CAL_START = 7;      // 7:00 a.m.
 const CAL_END = 19;       // 7:00 p.m.
-const HOUR_PX = 52;
+const HOUR_PX = 38;
 const HEARING_MIN = 90;   // duración estimada de una audiencia
 const WEEK_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 let calSelected = parseISODate(todayISO());
@@ -1688,9 +1688,9 @@ function renderCalendar() {
       ? "bg-wine-700 text-white"
       : isToday ? "text-wine-700 font-semibold" : "text-ink";
     return `
-      <button onclick="calSelect('${iso}')" class="py-2.5 flex flex-col items-center gap-1 lg:border-l lg:border-line hover:bg-hush transition-colors" aria-pressed="${isSel}" aria-label="${formatDateLong(iso)}">
+      <button onclick="calSelect('${iso}')" class="py-1.5 flex flex-col items-center gap-0.5 lg:border-l lg:border-line hover:bg-hush transition-colors" aria-pressed="${isSel}" aria-label="${formatDateLong(iso)}">
         <span class="text-[11px] text-muted">${WEEK_LETTERS[i]}</span>
-        <span class="num w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${numCls}">${d.getDate()}</span>
+        <span class="num w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-medium ${numCls}">${d.getDate()}</span>
         <span class="w-1 h-1 rounded-full ${has ? (isSel ? "bg-wine-700" : "bg-wine-600/60") : "bg-transparent"}"></span>
       </button>`;
   }).join("");
@@ -1700,7 +1700,7 @@ function renderCalendar() {
   const hours = Array.from({ length: CAL_END - CAL_START }, (_, i) => CAL_START + i);
   const timeCol = `
     <div class="relative" style="height:${height}px">
-      ${hours.map((h, i) => `<span class="num absolute right-2 text-[11px] text-muted" style="top:${i * HOUR_PX + 4}px">${h % 12 || 12} ${h < 12 ? "a.m." : "p.m."}</span>`).join("")}
+      ${hours.map((h, i) => `<span class="num absolute right-2 text-[11px] text-muted" style="top:${i * HOUR_PX + 2}px">${h % 12 || 12} ${h < 12 ? "a.m." : "p.m."}</span>`).join("")}
     </div>`;
 
   const lines = `background-image:repeating-linear-gradient(to bottom,#E4E4E7 0,#E4E4E7 1px,transparent 1px,transparent ${HOUR_PX}px)`;
@@ -1716,10 +1716,10 @@ function renderCalendar() {
           const top = Math.max(0, (hh - CAL_START + mm / 60) * HOUR_PX);
           const end = addMinutes(h.hora, HEARING_MIN);
           return `
-            <button onclick="openHearingFromCalendar('${h.id}')" class="absolute left-1 right-1 rounded px-2 py-1.5 overflow-hidden text-left cursor-pointer hover:brightness-110 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-wine-700 transition ${CAL_EVENT_STYLE[h.alertStatus] || CAL_EVENT_STYLE.pendiente}" style="top:${top + 2}px;height:${(HEARING_MIN / 60) * HOUR_PX - 4}px" title="Ver en la ${h.alertStatus === "pendiente" ? "agenda" : "historial"}: ${esc(h.juzgado)}" aria-label="${esc(h.cliente)}, ${formatDateLong(h.fecha)} a las ${formatTime12(h.hora)}, ver en la ${h.alertStatus === "pendiente" ? "agenda" : "historial"}">
+            <button onclick="openHearingFromCalendar('${h.id}')" class="absolute left-1 right-1 rounded px-2 py-[3px] overflow-hidden text-left cursor-pointer hover:brightness-110 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-wine-700 transition ${CAL_EVENT_STYLE[h.alertStatus] || CAL_EVENT_STYLE.pendiente}" style="top:${top + 2}px;height:${(HEARING_MIN / 60) * HOUR_PX - 4}px" title="Ver en la ${h.alertStatus === "pendiente" ? "agenda" : "historial"}: ${esc(h.juzgado)}" aria-label="${esc(h.cliente)}, ${formatDateLong(h.fecha)} a las ${formatTime12(h.hora)}, ver en la ${h.alertStatus === "pendiente" ? "agenda" : "historial"}">
               <p class="text-[13px] font-semibold leading-tight truncate">${esc(h.cliente)}</p>
-              <p class="num text-[11px] opacity-90 mt-0.5">${formatTime12(h.hora).replace(/ [ap]\.m\.$/, "")} a ${formatTime12(end)}</p>
-              <p class="text-[11px] opacity-80 truncate">${esc(h.juzgado)}</p>
+              <p class="num text-[11px] leading-tight opacity-90 mt-0.5">${formatTime12(h.hora).replace(/ [ap]\.m\.$/, "")} a ${formatTime12(end)}</p>
+              <p class="text-[11px] leading-tight opacity-80 truncate">${esc(h.juzgado)}</p>
             </button>`;
         }).join("")}
       </div>`;
