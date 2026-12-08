@@ -3,7 +3,7 @@
 // Cubre EP-01, EP-02, EP-03, EP-04 y EP-05 del SRS (Jira Proyecto KAN)
 // =========================================================================
 
-const STORAGE_KEY = "lexia_legal_demo_v4";
+const STORAGE_KEY = "lexia_legal_demo_v5";
 
 // Estado inicial realista para la presentación
 const defaultState = {
@@ -29,48 +29,12 @@ const defaultState = {
       alertDetail: "Programada 2 h antes"
     },
     {
-      id: "AUD-102",
-      fecha: "2026-12-14",
-      hora: "14:30",
-      juzgado: "Tribunal de Tierras Jurisdicción Original",
-      cliente: "Inversiones del Norte",
-      contraparte: "Sucesión Familia Gómez",
-      origen: "voz",
-      calendarSynced: false,
-      alertStatus: "pendiente",
-      alertDetail: "Programada 2 h antes"
-    },
-    {
       id: "AUD-103",
       fecha: "2026-12-11",
       hora: "10:30",
       juzgado: "Segundo Juzgado de Paz del D.N.",
       cliente: "Constructora Caribe S.R.L.",
       contraparte: "Banco Nacional del Este",
-      origen: "voz",
-      calendarSynced: false,
-      alertStatus: "pendiente",
-      alertDetail: "Programada 2 h antes"
-    },
-    {
-      id: "AUD-104",
-      fecha: "2026-12-16",
-      hora: "08:30",
-      juzgado: "Corte de Apelación Civil del D.N.",
-      cliente: "Distribuidora Ozama",
-      contraparte: "Logística Express",
-      origen: "manual",
-      calendarSynced: false,
-      alertStatus: "pendiente",
-      alertDetail: "Programada 2 h antes"
-    },
-    {
-      id: "AUD-105",
-      fecha: "2026-12-18",
-      hora: "11:00",
-      juzgado: "Tribunal Superior de Tierras",
-      cliente: "Ana Lucía Ramírez",
-      contraparte: "Inmobiliaria del Este",
       origen: "voz",
       calendarSynced: false,
       alertStatus: "pendiente",
@@ -118,6 +82,7 @@ const defaultState = {
 let state = loadState();
 let historyFilter = "todas";
 let editingHearingId = null; // Si es aplazamiento (HU-12)
+let postponeOriginal = null;  // Fecha y hora antes de aplazar
 let currentOrigin = "voz";
 let isRecording = false;
 let recTimer = null;
@@ -322,7 +287,7 @@ function renderUpcoming() {
       </div>
       <div class="px-5 py-3 border-t border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
         <p class="text-ink-2">Te llamaremos a las <span class="num font-semibold">${alertTime(n.hora)}</span> para confirmar.</p>
-        <button onclick="openPostponeByVoice('${n.id}')" class="font-semibold text-wine-700 hover:underline underline-offset-2">Aplazar audiencia</button>
+        <button onclick="openPostponeEditor('${n.id}')" class="font-semibold text-wine-700 hover:underline underline-offset-2">Aplazar audiencia</button>
       </div>
     </div>`;
 
@@ -342,7 +307,7 @@ function renderUpcoming() {
       </div>
       <div class="divide-y divide-line">
         ${g.items.map(h => `
-          <div class="px-4 py-3.5 grid grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[84px_minmax(0,1fr)_auto] gap-x-3 sm:gap-x-4 gap-y-2">
+          <div id="agenda-${h.id}" class="px-4 py-3.5 grid grid-cols-[76px_minmax(0,1fr)] sm:grid-cols-[84px_minmax(0,1fr)_auto] gap-x-3 sm:gap-x-4 gap-y-2">
             <p class="num text-[15px] font-semibold pt-px whitespace-nowrap">${formatTime12(h.hora)}</p>
             <div class="min-w-0">
               <p class="text-[15px] font-medium leading-snug">${esc(h.juzgado)}</p>
@@ -358,7 +323,7 @@ function renderUpcoming() {
               </p>
             </div>
             <div class="col-start-2 sm:col-start-auto sm:pt-px">
-              <button onclick="openPostponeByVoice('${h.id}')" class="text-[13px] font-semibold text-wine-700 hover:underline underline-offset-2">Aplazar</button>
+              <button onclick="openPostponeEditor('${h.id}')" class="text-[13px] font-semibold text-wine-700 hover:underline underline-offset-2">Aplazar</button>
             </div>
           </div>`).join("")}
       </div>
@@ -443,6 +408,24 @@ function closeVoiceModal() {
   dictationSeq++;
   cancelVoice();
   document.getElementById("voiceModal").classList.add("hidden");
+}
+
+// Aplazar: abre el formulario con los datos actuales para cambiar fecha y hora.
+// Dictar la nueva fecha queda como opción dentro del formulario (HU-12).
+function openPostponeEditor(id) {
+  const h = state.hearings.find(x => x.id === id);
+  if (!h) return;
+  editingHearingId = id;
+  currentOrigin = "edicion";
+  openReviewModal({ ...h }, null, "Aplazar audiencia");
+  document.getElementById("fFecha").focus();
+}
+
+// Desde el formulario de aplazamiento: cambiar a dictar la nueva fecha
+function postponeByVoiceFromEditor() {
+  const id = editingHearingId;
+  closeReviewModal();
+  openPostponeByVoice(id);
 }
 
 function openPostponeByVoice(id) {
@@ -715,7 +698,20 @@ function openReviewModal(data, warningMsg = null, customTitle = null, motor = nu
   document.getElementById("reviewModalTitle").textContent = customTitle || (editingHearingId ? "Aplazar audiencia" : "Revisar audiencia");
   document.getElementById("reviewModalSub").textContent = currentOrigin === "manual"
     ? "Completa los datos de la audiencia. Nada se guarda hasta que confirmes."
-    : `Esto es lo que entendió ${motor || "Lexia"} del dictado. Revísalo antes de guardar.`;
+    : currentOrigin === "edicion"
+      ? "Cambia la fecha y la hora. Al confirmar se reprograma la alerta y se mueve el evento en Google Calendar."
+      : `Esto es lo que entendió ${motor || "Lexia"} del dictado. Revísalo antes de guardar.`;
+
+  // Aplazamiento: se recuerda la fecha anterior para mostrarla y para no
+  // confirmar si no cambió nada
+  const prev = editingHearingId ? state.hearings.find(x => x.id === editingHearingId) : null;
+  postponeOriginal = prev ? { fecha: prev.fecha, hora: prev.hora } : null;
+  const prevBox = document.getElementById("reviewPrevious");
+  prevBox.innerHTML = prev
+    ? `Fecha actual: <span class="font-medium text-ink-2">${formatDateLong(prev.fecha)}, ${formatTime12(prev.hora)}</span>`
+    : "";
+  prevBox.classList.toggle("hidden", !prev);
+  document.getElementById("reviewVoiceLink").classList.toggle("hidden", currentOrigin !== "edicion");
   const tr = document.getElementById("reviewTranscript");
   tr.textContent = data.transcript ? `Dictado: “${data.transcript}”` : "";
   tr.classList.toggle("hidden", !data.transcript);
@@ -758,7 +754,10 @@ function validateReviewForm() {
   pastBox.textContent = isPast ? "La fecha ya pasó. Elige una fecha de hoy en adelante." : "";
   pastBox.classList.toggle("hidden", !isPast);
 
-  document.getElementById("btnConfirmHearing").disabled = !allFilled || isPast;
+  const unchanged = Boolean(postponeOriginal) &&
+    document.getElementById("fFecha").value === postponeOriginal.fecha &&
+    document.getElementById("fHora").value === postponeOriginal.hora;
+  document.getElementById("btnConfirmHearing").disabled = !allFilled || isPast || unchanged;
 }
 
 function confirmHearing(e) {
@@ -1100,7 +1099,7 @@ function renderHistory() {
   list.innerHTML = items.map(h => {
     const st = STATUS_STYLE[h.alertStatus] || STATUS_STYLE.pendiente;
     return `
-    <div class="px-4 py-3.5 grid gap-1 md:gap-4 md:grid-cols-[150px_minmax(0,1fr)_120px_minmax(0,1fr)] md:items-baseline text-sm">
+    <div id="hist-${h.id}" class="px-4 py-3.5 grid gap-1 md:gap-4 md:grid-cols-[150px_minmax(0,1fr)_120px_minmax(0,1fr)] md:items-baseline text-sm">
       <p class="num text-muted text-[13px]">${formatDateES(h.fecha)}, ${formatTime12(h.hora)}</p>
       <div class="min-w-0">
         <p class="font-medium">${esc(h.juzgado)}</p>
@@ -1408,6 +1407,31 @@ const CAL_EVENT_STYLE = {
   fallida: "bg-alarm-100 text-alarm-600 border border-alarm-600/20",
 };
 
+// Al tocar una cita del calendario se va a su fila: en la Agenda si está
+// pendiente, o en el Historial si ya se confirmó, escaló o falló.
+function openHearingFromCalendar(id) {
+  const h = state.hearings.find(x => x.id === id);
+  if (!h) return;
+  let rowId;
+  if (h.alertStatus === "pendiente") {
+    switchTab("agenda");
+    rowId = `agenda-${id}`;
+  } else {
+    switchTab("historial");
+    setHistoryFilter("todas");
+    rowId = `hist-${id}`;
+  }
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  requestAnimationFrame(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    row.classList.remove("row-flash");
+    void row.offsetWidth; // reinicia la animación si se toca dos veces
+    row.classList.add("row-flash");
+  });
+}
+
 function renderCalendar() {
   const strip = document.getElementById("calWeekStrip");
   const grid = document.getElementById("calGrid");
@@ -1459,11 +1483,11 @@ function renderCalendar() {
           const top = Math.max(0, (hh - CAL_START + mm / 60) * HOUR_PX);
           const end = addMinutes(h.hora, HEARING_MIN);
           return `
-            <div class="absolute left-1 right-1 rounded px-2 py-1.5 overflow-hidden ${CAL_EVENT_STYLE[h.alertStatus] || CAL_EVENT_STYLE.pendiente}" style="top:${top + 2}px;height:${(HEARING_MIN / 60) * HOUR_PX - 4}px" title="${esc(h.juzgado)}">
+            <button onclick="openHearingFromCalendar('${h.id}')" class="absolute left-1 right-1 rounded px-2 py-1.5 overflow-hidden text-left cursor-pointer hover:brightness-110 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-wine-700 transition ${CAL_EVENT_STYLE[h.alertStatus] || CAL_EVENT_STYLE.pendiente}" style="top:${top + 2}px;height:${(HEARING_MIN / 60) * HOUR_PX - 4}px" title="Ver en la ${h.alertStatus === "pendiente" ? "agenda" : "historial"}: ${esc(h.juzgado)}" aria-label="${esc(h.cliente)}, ${formatDateLong(h.fecha)} a las ${formatTime12(h.hora)}, ver en la ${h.alertStatus === "pendiente" ? "agenda" : "historial"}">
               <p class="text-[13px] font-semibold leading-tight truncate">${esc(h.cliente)}</p>
               <p class="num text-[11px] opacity-90 mt-0.5">${formatTime12(h.hora).replace(/ [ap]\.m\.$/, "")} a ${formatTime12(end)}</p>
               <p class="text-[11px] opacity-80 truncate">${esc(h.juzgado)}</p>
-            </div>`;
+            </button>`;
         }).join("")}
       </div>`;
   }).join("");

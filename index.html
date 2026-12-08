@@ -42,6 +42,12 @@
     :focus-visible { outline: 2px solid #6B2133; outline-offset: 2px; }
 
     body:not(.tech-mode) .tech-only { display: none !important; }
+    .row-flash { animation: rowFlash 3.2s ease-out; }
+    @keyframes rowFlash {
+      0%, 55% { background-color: #F4E9EC; box-shadow: inset 3px 0 0 #6B2133; }
+      100% { background-color: transparent; box-shadow: inset 3px 0 0 transparent; }
+    }
+    @media (prefers-reduced-motion: reduce) { .row-flash { animation-duration: 3.5s; } }
     .field {
       width: 100%; height: 40px; padding: 0 .75rem; border-radius: 6px;
       background: #fff; border: 1px solid #D4D4D8; color: #18181B; font-size: 14px;
@@ -642,6 +648,7 @@
           <h3 id="reviewModalTitle" class="text-base font-semibold">Revisar audiencia</h3>
           <p id="reviewModalSub" class="text-[13px] text-muted mt-0.5">Esto es lo que entendí del dictado. Revísalo antes de guardar.</p>
           <p id="reviewTranscript" class="hidden text-[12px] text-ink-2 mt-2 leading-snug italic"></p>
+          <p id="reviewPrevious" class="hidden text-[12px] text-muted mt-2"></p>
         </div>
         <button onclick="closeReviewModal()" aria-label="Cerrar" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -674,6 +681,10 @@
           <label for="fContraparte" class="label">Contraparte</label>
           <input id="fContraparte" type="text" oninput="validateReviewForm()" placeholder="Nombre de la contraparte" class="field" />
         </div>
+        <button id="reviewVoiceLink" type="button" onclick="postponeByVoiceFromEditor()" class="hidden inline-flex items-center gap-1.5 text-[13px] font-semibold text-wine-700 hover:underline underline-offset-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          Prefiero dictar la nueva fecha
+        </button>
         <p class="text-xs text-muted">Cliente y contraparte se guardan cifrados.</p>
 
         <div class="flex gap-2 pt-1">
@@ -712,9 +723,9 @@
   </div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="interprete.js?v=3.7.0"></script>
-  <script src="alertas.js?v=3.7.0"></script>
-  <script src="calendario.js?v=3.7.0"></script>
-  <script src="app.js?v=3.7.0"></script>
+  <script src="interprete.js?v=3.10.0"></script>
+  <script src="alertas.js?v=3.10.0"></script>
+  <script src="calendario.js?v=3.10.0"></script>
+  <script src="app.js?v=3.10.0"></script>
 </body>
 </html>
