@@ -120,7 +120,6 @@ let historyFilter = "todas";
 let editingHearingId = null; // Si es aplazamiento (HU-12)
 let currentOrigin = "voz";
 let isRecording = false;
-let speechRecognition = null;
 let recTimer = null;
 let escTargetId = null;
 
@@ -412,7 +411,9 @@ function setMicButton(live) {
   btn.setAttribute("aria-label", live ? "Detener grabación" : "Iniciar grabación");
   btn.classList.toggle("is-live", live);
   document.getElementById("voiceWave").classList.toggle("is-live", live);
-  document.getElementById("micHint").textContent = live ? "Toca para terminar" : "Toca para empezar";
+  document.getElementById("micHint").textContent = live
+    ? "Termina solo cuando dejas de hablar, o toca para terminar"
+    : "Toca para empezar";
 }
 
 function openVoiceModal(postponeId = null) {
@@ -424,6 +425,7 @@ function openVoiceModal(postponeId = null) {
     ? "Di la nueva fecha y hora de la audiencia."
     : "Di la fecha, hora, juzgado, cliente y contraparte.";
   setMicButton(false);
+  document.getElementById("voiceLiveFields").innerHTML = "";
   document.getElementById("typedDictation").value = "";
   document.getElementById("typedDictation").placeholder = postponeId
     ? "Ej.: Se aplazó para el 15 de diciembre a las 11 de la mañana."
@@ -432,8 +434,11 @@ function openVoiceModal(postponeId = null) {
   document.getElementById("voiceModal").classList.remove("hidden");
 }
 
+let dictationSeq = 0; // invalida un dictado en proceso si se cierra la ventana
+
 function closeVoiceModal() {
-  stopSpeechIfActive();
+  dictationSeq++;
+  cancelVoice();
   document.getElementById("voiceModal").classList.add("hidden");
 }
 
@@ -452,9 +457,16 @@ function startRecTimer() {
   recTimer = setInterval(tick, 250);
 }
 
+// Reconocimiento de voz del navegador (Chrome, Edge, Safari). Escucha de forma
+// continua y termina sola cuando la abogada deja de hablar unos segundos.
+const VOICE_SILENCE_MS = 2500;  // pausa que se toma como fin del dictado
+const VOICE_START_MS = 8000;    // espera máxima si no se dice nada
+const VOICE_MAX_MS = 60000;     // duración máxima de un dictado
+let voice = null;
+
 function toggleVoiceRecording() {
-  if (isRecording) {
-    stopSpeechIfActive();
+  if (voice) {
+    finishVoice();
     return;
   }
 
@@ -465,40 +477,138 @@ function toggleVoiceRecording() {
     return;
   }
 
+  const rec = new SpeechRec();
+  rec.lang = "es-DO";
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+
+  const v = { rec, segments: [], interim: "", error: "", ended: false, cancelled: false, timers: {} };
+  voice = v;
+
+  rec.onresult = (event) => {
+    if (v.ended) return;
+    // Se reconstruye todo el texto en cada evento. En Android cada resultado
+    // final puede repetir el anterior, así que se evitan los duplicados.
+    const segments = [];
+    let interim = "";
+    for (let i = 0; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript.trim();
+      if (!t) continue;
+      if (event.results[i].isFinal) {
+        const last = segments[segments.length - 1];
+        if (last && t.toLowerCase().startsWith(last.toLowerCase())) segments[segments.length - 1] = t;
+        else if (!(last && last.toLowerCase().startsWith(t.toLowerCase()))) segments.push(t);
+      } else {
+        interim += (interim ? " " : "") + t;
+      }
+    }
+    v.segments = segments;
+    v.interim = interim;
+    renderVoiceLive(voiceText(v));
+    // Cada vez que se oye algo se reinicia el conteo de silencio
+    clearTimeout(v.timers.silence);
+    v.timers.silence = setTimeout(finishVoice, VOICE_SILENCE_MS);
+  };
+
+  rec.onerror = (ev) => {
+    if (ev.error !== "aborted") v.error = ev.error;
+  };
+  rec.onend = () => onVoiceEnd(v);
+
+  try {
+    rec.start();
+  } catch (e) {
+    voice = null;
+    showTypedFallback("No se pudo iniciar el micrófono. Escribe el dictado abajo.");
+    return;
+  }
+
   isRecording = true;
   setMicButton(true);
   startRecTimer();
   document.getElementById("voiceTranscriptPreview").textContent = "";
+  renderVoiceLive("");
+  v.timers.silence = setTimeout(finishVoice, VOICE_START_MS);
+  v.timers.max = setTimeout(finishVoice, VOICE_MAX_MS);
+}
 
-  speechRecognition = new SpeechRec();
-  speechRecognition.lang = "es-DO";
-  speechRecognition.interimResults = true;
+function voiceText(v) {
+  return [...v.segments, v.interim].join(" ").replace(/\s+/g, " ").trim();
+}
 
-  let finalText = "";
-  speechRecognition.onresult = (event) => {
-    let interim = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
-      else interim += event.results[i][0].transcript;
-    }
-    document.getElementById("voiceTranscriptPreview").textContent = `“${finalText || interim}”`;
-  };
+// Termina de escuchar y procesa lo dicho (por silencio o al tocar el botón)
+function finishVoice() {
+  const v = voice;
+  if (!v || v.ended) return;
+  clearInterval(recTimer);
+  document.getElementById("voiceStatusText").textContent = "Terminando…";
+  try { v.rec.stop(); } catch (e) {}
+  // Si el navegador no avisa el final, se procesa igual con lo que se oyó
+  v.timers.end = setTimeout(() => onVoiceEnd(v), 1500);
+}
 
-  speechRecognition.onerror = (ev) => {
-    stopSpeechIfActive();
-    showTypedFallback(ev.error === "not-allowed" || ev.error === "service-not-allowed"
-      ? "No hay permiso para usar el micrófono. Escribe el dictado abajo."
-      : ev.error === "no-speech"
-        ? "No se escuchó nada. Intenta de nuevo o escribe el dictado abajo."
-        : "El reconocimiento de voz falló. Escribe el dictado abajo.");
-  };
+// Cierra el micrófono sin procesar nada (al cerrar la ventana o escribir el dictado)
+function cancelVoice() {
+  const v = voice;
+  if (!v) return;
+  v.cancelled = true;
+  try { v.rec.abort(); } catch (e) {}
+  onVoiceEnd(v);
+}
 
-  speechRecognition.onend = () => {
-    stopSpeechIfActive();
-    if (finalText.trim().length > 5) processDictation(finalText);
-  };
+function onVoiceEnd(v) {
+  if (v.ended) return;
+  v.ended = true;
+  Object.values(v.timers).forEach(t => clearTimeout(t));
+  if (voice === v) voice = null;
+  isRecording = false;
+  clearInterval(recTimer);
+  recTimer = null;
+  setMicButton(false);
+  if (v.cancelled) return;
 
-  speechRecognition.start();
+  const text = voiceText(v);
+  if (text.length > 5) {
+    document.getElementById("voiceTranscriptPreview").textContent = `“${text}”`;
+    processDictation(text);
+    return;
+  }
+  showTypedFallback(
+    v.error === "not-allowed" || v.error === "service-not-allowed"
+      ? "No hay permiso para usar el micrófono. Actívalo en el candado de la barra de direcciones o escribe el dictado abajo."
+      : v.error === "audio-capture"
+        ? "No se encontró un micrófono. Escribe el dictado abajo."
+        : v.error === "network"
+          ? "El reconocimiento de voz necesita internet. Escribe el dictado abajo."
+          : "No se escuchó nada. Toca el micrófono e intenta de nuevo, o escribe el dictado abajo."
+  );
+}
+
+// Muestra el texto y los datos que se van entendiendo mientras se habla
+function renderVoiceLive(text) {
+  const preview = document.getElementById("voiceTranscriptPreview");
+  preview.textContent = text ? `“${text}”` : "Te escucho…";
+  const box = document.getElementById("voiceLiveFields");
+  if (!text) {
+    box.innerHTML = "";
+    return;
+  }
+  const r = interpretarLocal(text);
+  const rows = editingHearingId
+    ? [["Nueva fecha", r.fecha ? formatDateLong(r.fecha) : ""], ["Nueva hora", r.hora ? formatTime12(r.hora) : (r.horaAmbigua ? "¿a.m. o p.m.?" : "")]]
+    : [
+        ["Fecha", r.fecha ? formatDateLong(r.fecha) : ""],
+        ["Hora", r.hora ? formatTime12(r.hora) : (r.horaAmbigua ? "¿a.m. o p.m.?" : "")],
+        ["Juzgado", r.juzgado],
+        ["Cliente", r.cliente],
+        ["Contraparte", r.contraparte],
+      ];
+  box.innerHTML = rows.map(([k, val]) => `
+    <div class="flex items-baseline gap-3 py-1.5 border-b border-line last:border-0">
+      <dt class="w-24 shrink-0 text-[12px] text-muted">${k}</dt>
+      <dd class="min-w-0 text-[13px] ${val ? "font-medium text-ink" : "text-muted"}">${val ? esc(val) : "—"}</dd>
+    </div>`).join("");
 }
 
 function showTypedFallback(msg) {
@@ -506,18 +616,6 @@ function showTypedFallback(msg) {
   const box = document.getElementById("typedDictationBox");
   box.open = true;
   document.getElementById("typedDictation").focus();
-}
-
-function stopSpeechIfActive() {
-  isRecording = false;
-  clearInterval(recTimer);
-  recTimer = null;
-  if (document.getElementById("micRecordBtn")) setMicButton(false);
-  if (speechRecognition) {
-    const rec = speechRecognition;
-    speechRecognition = null;
-    try { rec.stop(); } catch (e) {}
-  }
 }
 
 // Ejemplos para cuando el navegador no tiene micrófono (fechas relativas a hoy)
@@ -544,7 +642,7 @@ function submitTypedDictation() {
     showToast("Escribe el dictado de la audiencia.");
     return;
   }
-  stopSpeechIfActive();
+  cancelVoice();
   document.getElementById("voiceTranscriptPreview").textContent = `“${texto}”`;
   processDictation(texto);
 }
@@ -555,11 +653,14 @@ async function processDictation(texto) {
     ? "Gemini está interpretando el dictado…"
     : "Interpretando el dictado…";
 
+  const seq = dictationSeq;
   const started = Date.now();
   const r = await interpretarDictado(texto, { soloFechaHora: Boolean(postponeId) });
   // Pausa mínima para que se lea el estado en pantalla
   const wait = Math.max(0, 700 - (Date.now() - started));
   await new Promise(res => setTimeout(res, wait));
+  if (seq !== dictationSeq) return; // se cerró la ventana mientras se interpretaba
+  r.transcript = texto;
 
   closeVoiceModal();
   editingHearingId = postponeId; // closeVoiceModal no lo borra, pero se asegura
@@ -573,14 +674,15 @@ async function processDictation(texto) {
     const faltan = [];
     if (!r.fecha) faltan.push("la nueva fecha");
     if (!r.hora) faltan.push(r.horaAmbigua ? "si la hora es a.m. o p.m." : "la nueva hora");
-    if (faltan.length) notas.push(`No quedó claro ${faltan.join(" ni ")}. Complétalo antes de confirmar.`);
+    if (faltan.length) notas.push(`Falta completar ${listaES(faltan)}.`);
     notas.push("Al confirmar se reprograma la llamada y puedes actualizar el evento en Google Calendar.");
     openReviewModal({
       fecha: r.fecha || existing.fecha,
       hora: r.hora,
       juzgado: existing.juzgado || "",
       cliente: existing.cliente || "",
-      contraparte: existing.contraparte || ""
+      contraparte: existing.contraparte || "",
+      transcript: texto
     }, notas.join(" "), null, motor);
     return;
   }
@@ -591,13 +693,13 @@ async function processDictation(texto) {
   if (!r.juzgado) faltan.push("el juzgado");
   if (!r.cliente) faltan.push("el cliente");
   if (!r.contraparte) faltan.push("la contraparte");
-  if (faltan.length) notas.push(`Faltan datos: no quedó claro ${listaES(faltan)}.`);
+  if (faltan.length) notas.push(`Falta completar ${listaES(faltan)}.`);
 
   openReviewModal(r, notas.join(" ") || null, null, motor);
 }
 
 function listaES(items) {
-  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ni ${items[items.length - 1]}`;
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
 }
 
 function openManualModal() {
@@ -611,6 +713,9 @@ function openReviewModal(data, warningMsg = null, customTitle = null, motor = nu
   document.getElementById("reviewModalSub").textContent = currentOrigin === "manual"
     ? "Completa los datos de la audiencia. Nada se guarda hasta que confirmes."
     : `Esto es lo que entendió ${motor || "Lexia"} del dictado. Revísalo antes de guardar.`;
+  const tr = document.getElementById("reviewTranscript");
+  tr.textContent = data.transcript ? `Dictado: “${data.transcript}”` : "";
+  tr.classList.toggle("hidden", !data.transcript);
   document.getElementById("fFecha").value = data.fecha || "";
   document.getElementById("fHora").value = data.hora || "";
   document.getElementById("fJuzgado").value = data.juzgado || "";

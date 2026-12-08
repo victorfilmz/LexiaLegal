@@ -117,28 +117,38 @@ function fechaConAnio(d, m, y, hoy) {
 }
 
 // Devuelve { hora: "HH:MM" | "", ambigua: bool }
-function extraerHora(t) {
-  if (/\bal mediodia\b|\ba las 12 del mediodia\b/.test(t)) return { hora: "12:00", ambigua: false };
+const MARCA = String.raw`(a\.?\s?m\.?|p\.?\s?m\.?|de la manana|de la tarde|de la noche|del mediodia|en punto)`;
 
-  const m = t.match(/\b(?:a las|a la|las)\s+(\d{1,2})(?:(?::|\.|\s+y\s+)(\d{1,2}|media|cuarto))?(?:\s*(?:horas|hrs|h)\b)?\s*(a\.?\s?m\.?|p\.?\s?m\.?|de la manana|de la tarde|de la noche|del mediodia|en punto)?/)
-    || t.match(/\b(\d{1,2}):(\d{2})\s*(a\.?\s?m\.?|p\.?\s?m\.?|de la manana|de la tarde|de la noche)?/);
+function extraerHora(t) {
+  if (/\b(?:al|a|del) mediodia\b|\ba las 12 del mediodia\b/.test(t)) return { hora: "12:00", ambigua: false };
+
+  // "a las 10:30 a. m.", "a la 1 y media de la tarde", "a las 4 menos cuarto"
+  const m = t.match(new RegExp(String.raw`\b(?:a las|a la|las|la)\s+(\d{1,2})\b(?:(?::|\.|\s+y\s+|\s+menos\s+)(\d{1,2}|media|cuarto))?(?:\s*(?:horas|hrs|h)\b)?\s*` + MARCA + "?"))
+    // "10:00 a. m." o "15:30"
+    || t.match(new RegExp(String.raw`\b(\d{1,2}):(\d{2})()\s*` + MARCA + "?"))
+    // "10 a. m." o "3 de la tarde" sin "a las"
+    || t.match(new RegExp(String.raw`\b(\d{1,2})\b()()\s*(a\.?\s?m\.?|p\.?\s?m\.?|de la manana|de la tarde|de la noche)`));
   if (!m) return { hora: "", ambigua: false };
 
+  // m[1] hora, m[2] minutos, m[3] marca (según el patrón que coincidió)
+  const marcaRaw = (m.length > 4 ? m[4] : m[3]) || "";
   let h = +m[1];
   let min = 0;
+  const menos = /\smenos\s/.test(m[0]);
   if (m[2] === "media") min = 30;
-  else if (m[2] === "cuarto") min = 15;
-  else if (m[2]) min = +m[2];
-  if (h > 23 || min > 59) return { hora: "", ambigua: false };
+  else if (m[2] === "cuarto") min = menos ? 45 : 15;
+  else if (m[2]) min = menos ? 60 - +m[2] : +m[2];
+  if (menos) h -= 1;
+  if (h < 0 || h > 23 || min > 59) return { hora: "", ambigua: false };
 
-  const marca = (m[3] || "").replace(/[\s.]/g, "");
+  const marca = marcaRaw.replace(/[\s.]/g, "");
   if (/^am$|manana/.test(marca)) {
     if (h === 12) h = 0;
   } else if (/^pm$|tarde|noche/.test(marca)) {
     if (h < 12) h += 12;
-  } else if (/mediodia/.test(marca)) {
-    // "las 12 del mediodía"
-  } else if (h >= 1 && h <= 12 && !(h === 12)) {
+  } else if (/mediodia/.test(marca) || h === 12 || h > 12 || h === 0) {
+    // "las 12 del mediodía" o formato de 24 horas: no es ambigua
+  } else {
     // "a las 3" sin a.m. ni p.m.: no se adivina (RF-03.3)
     return { hora: "", ambigua: true };
   }
@@ -155,15 +165,43 @@ function recortar(original, normal, regex) {
   return limpiarNombre(original.slice(inicio, inicio + grupo.length));
 }
 
+const MINUSCULAS = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en", "a", "al", "por", "para", "con", "sobre"]);
+const SIGLAS = { srl: "S.R.L.", sas: "S.A.S.", eirl: "E.I.R.L.", sa: "S.A.", dn: "D.N.", rd: "R.D." };
+
+// El reconocimiento de voz suele entregar todo en minúsculas: "constructora caribe srl"
+// se convierte en "Constructora Caribe S.R.L.". Lo que ya trae mayúsculas se respeta.
+function nombrePropio(s) {
+  const palabras = s.split(" ");
+  return palabras.map((w, i) => {
+    const base = w.toLowerCase().replace(/[.,]/g, "");
+    if (SIGLAS[base] && (i === palabras.length - 1 || base !== "sa")) return SIGLAS[base];
+    if (i > 0 && MINUSCULAS.has(w.toLowerCase())) return w.toLowerCase();
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(" ");
+}
+
 function limpiarNombre(s) {
-  s = s.trim().replace(/^(?:el|la|los|las|de|del)\s+/i, "").replace(/[,;:]+$/, "").replace(/\s+y$/i, "").trim();
+  s = s.trim()
+    .replace(/^(?:el|la|los|las|de|del|es|son|a)\s+/i, "")
+    .replace(/^(?:el|la|los|las)\s+/i, "")
+    .replace(/[,;:]+$/, "")
+    .replace(/\s+(?:y|e)$/i, "")
+    .trim();
   // Quita el punto final, salvo en abreviaturas como "S.R.L."
   if (/\.$/.test(s) && !/\b[A-Z]\.$/.test(s)) s = s.slice(0, -1);
   if (/(?:\b[A-Z]\.){2,}[A-Z]$/.test(s)) s += ".";
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+  return s ? nombrePropio(s) : "";
 }
 
-const FIN = String.raw`(?=\s*(?:,|;|\.\s|\.$|\bcliente\b|\bcontra\b|\bvs\b|\bversus\b|\ba las\b|\bel dia\b|\bpara\b|\bcon fecha\b|$))`;
+// Dónde termina un dato: puntuación, otro dato o una fecha/hora.
+// Las transcripciones de voz no traen comas, así que se cortan por palabras clave.
+const NUM_PALABRA = String.raw`(?:\d{1,2}|uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veinti\w+|treinta(?: y uno)?|primero)`;
+const MES = String.raw`(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)`;
+const DIA = String.raw`(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)`;
+const CORTE = String.raw`(?:juzgado|tribunal|sala|corte|camara|suprema)`;
+const FECHA_HORA = String.raw`\ba las?\s|\bel dia\b|\bcon fecha\b|\bpara el\b|\bel proximo\b|\b(?:el|este|esta|la|proximo) ` + DIA + String.raw`\b|\b(?:el )?` + NUM_PALABRA + String.raw` de ` + MES + String.raw`\b|\bel \d|\bpasado manana\b|(?<!de la |en la |por la )\bmanana\b|\bhoy\b|\b\d{1,2}:\d{2}`;
+const FIN_COMUN = String.raw`,|;|\.\s|\.$|$|` + FECHA_HORA + String.raw`|\b(?:y\s+)?(?:el\s+|la\s+|su\s+|mi\s+)?(?:cliente|contraparte|demandante|demandado)\b|\bcontra\b|\bvs\.?\s|\bversus\b|\ben contra\b`;
+const FIN_NOMBRE = FIN_COMUN + String.raw`|\b(?:en|ante) (?:el|la|los|las)\s+(?:\w+\s+)?` + CORTE + String.raw`\b|\b(?:en|ante) (?:el|la) (?:primer|primera|segundo|segunda|tercer|tercera|cuarto|cuarta|quinto|quinta|\d)`;
 
 function interpretarLocal(texto, hoy = new Date()) {
   const original = String(texto || "").replace(/\s+/g, " ").trim();
@@ -175,15 +213,15 @@ function interpretarLocal(texto, hoy = new Date()) {
   const { hora, ambigua } = extraerHora(conNumeros);
   const fecha = extraerFecha(conNumeros, hoy);
 
-  const ordinal = String.raw`(?:(?:primer|primera|primero|segundo|segunda|tercer|tercera|tercero|cuarto|cuarta|quinto|quinta|sexto|sexta|septimo|septima|octavo|octava|noveno|novena|decimo|decima|\d{1,2}\s*(?:ra|da|do|ro|to|ta|vo|va|mo|ma|no|na|er|°|º)?)\s+)?`;
+  const ordinal = String.raw`(?:(?:primer|primera|primero|segundo|segunda|tercer|tercera|tercero|cuarto|cuarta|quinto|quinta|sexto|sexta|septimo|septima|octavo|octava|noveno|novena|decimo|decima|\d{1,2}\s*\.?\s*(?:ra|da|do|ro|to|ta|vo|va|mo|ma|no|na|er|°|º|ª)?)\s+)?`;
   const juzgado = recortar(original, normal,
-    new RegExp(String.raw`(${ordinal}(?:juzgado|tribunal|sala|corte|camara|suprema|jurisdiccion|juez de paz)\b.*?)` + FIN));
+    new RegExp(String.raw`(${ordinal}(?:juzgado|tribunal|sala|corte|camara|suprema|jurisdiccion|juez de paz)\b.*?)(?=\s*(?:` + FIN_COMUN + `))`));
 
   const cliente = recortar(original, normal,
-    new RegExp(String.raw`\bcliente(?:s)?(?:\s+es|\s+son|:)?\s+(.+?)(?=\s*(?:,|;|\.\s|\.$|\bcontra\b|\bvs\.?\b|\bversus\b|\ben el\b|\ben la\b|\ba las\b|$))`));
+    new RegExp(String.raw`\b(?:cliente(?:s)?(?:\s+es|\s+son|:)?|representando a|en representacion de|a favor de)\s+(.+?)(?=\s*(?:` + FIN_NOMBRE + `))`));
 
   const contraparte = recortar(original, normal,
-    new RegExp(String.raw`\b(?:contra|vs\.?|versus|contraparte(?:\s+es)?:?)\s+(.+?)(?=\s*(?:,|;|\.\s|\.$|\ben el\b|\ben la\b|\ba las\b|$))`));
+    new RegExp(String.raw`\b(?:contra|vs\.?|versus|contraparte(?:\s+es)?:?|demandado(?:\s+es)?:?)\s+(.+?)(?=\s*(?:` + FIN_NOMBRE + `))`));
 
   return { fecha, hora, juzgado, cliente, contraparte, horaAmbigua: ambigua, motor: "local" };
 }
