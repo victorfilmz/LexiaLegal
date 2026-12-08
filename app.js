@@ -1492,6 +1492,13 @@ function renderLadderStrip() {
 }
 
 // ==================== MINI CALENDARIO DEL MES ====================
+const MINI_DAY_ORDER = ["pendiente", "fallida", "escalada", "confirmada"];
+const MINI_DAY_STYLE = {
+  pendiente: "bg-wine-700 text-white hover:bg-wine-600",
+  fallida: "bg-alarm-600 text-white hover:brightness-110",
+  escalada: "bg-ochre-500 text-white hover:brightness-110",
+  confirmada: "bg-moss-500 text-white hover:bg-moss-600",
+};
 function renderMiniCal() {
   const box = document.getElementById("miniCal");
   if (!box) return;
@@ -1503,17 +1510,20 @@ function renderMiniCal() {
   const lead = (first.getDay() + 6) % 7;
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const byDay = {};
-  state.hearings.forEach(h => { byDay[h.fecha] = (byDay[h.fecha] || 0) + 1; });
+  state.hearings.forEach(h => { (byDay[h.fecha] = byDay[h.fecha] || []).push(h.alertStatus); });
 
   let cells = WEEK_LETTERS.map(l => `<span class="text-[11px] text-muted text-center pb-1">${l}</span>`).join("");
   cells += Array.from({ length: lead }, () => `<span></span>`).join("");
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = toISO(new Date(y, m, d));
     const isToday = iso === todayISO();
-    const has = byDay[iso];
+    const has = byDay[iso]?.length || 0;
+    // El color del día sigue a la audiencia que más atención pide: pendiente,
+    // luego sin confirmar (fallida o escalada) y, si todas se confirmaron, verde.
+    const estado = has ? MINI_DAY_ORDER.find(e => byDay[iso].includes(e)) || "pendiente" : null;
     const cls = has
-      ? "bg-wine-700 text-white font-semibold hover:bg-wine-600"
-      : isToday ? "text-wine-700 font-semibold ring-1 ring-wine-700" : "text-ink-2 hover:bg-hush";
+      ? `${MINI_DAY_STYLE[estado]} font-semibold`
+      : isToday ? "text-wine-700 font-semibold" : "text-ink-2 hover:bg-hush";
     cells += `<button onclick="switchTab('calendario'); calSelect('${iso}')" class="num w-8 h-8 mx-auto rounded-full text-[13px] flex items-center justify-center transition-colors ${cls}" aria-label="${formatDateLong(iso)}${has ? `, ${has} audiencia${has > 1 ? "s" : ""}` : ""}">${d}</button>`;
   }
   box.innerHTML = `<div class="grid grid-cols-7 gap-y-1">${cells}</div>`;
