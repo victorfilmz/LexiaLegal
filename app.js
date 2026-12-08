@@ -1001,6 +1001,7 @@ function confirmFromAgenda(id) {
   h.alertDetail = "Confirmó desde la agenda";
   saveState();
   renderAll();
+  notifyHearingConfirmed(h);
   const msg = "Audiencia confirmada. Ya no se hará la llamada; la verás en el historial.";
   showToast(msg, 4500);
   // Es un clic: si el permiso de Google venció, se puede renovar

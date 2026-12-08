@@ -133,6 +133,20 @@ ${alertMoment(h).ahora ? `Faltan menos de ${leadText()}: te llamaremos ahora` : 
     priority: 3,
   };
 }
+// Aviso al confirmar la asistencia desde la agenda
+function notifyHearingConfirmed(h) {
+  if (!ntfyReady() || !h) return;
+  ntfyPublish({
+    topic: integ.ntfyTopic,
+    title: "Lexia · Asistencia confirmada",
+    message: `${hearingLine(h)}
+${h.juzgado}
+Cliente: ${h.cliente}${h.contraparte ? ` c/ ${h.contraparte}` : ""}
+
+Ya no te llamaremos para esta audiencia.`,
+    priority: 3,
+  }).catch(e => console.warn("No se envió el aviso de confirmación a ntfy:", e.message));
+}
 function notifyHearingSaved(h, postponed = false) {
   if (!ntfyReady() || !h) return;
   ntfyPublish(ntfyRegisteredMessage(h, postponed))
