@@ -11,11 +11,25 @@ Prototipo interactivo **mobile-first** basado en la Especificación de Requisito
 
 | Épica | Historias cubiertas | Cómo probarlo en la demo |
 | :--- | :--- | :--- |
-| **EP-01 · Registro por voz y manual** | HU-03, HU-04, HU-13 | Toca el botón dorado de **Micrófono** (usa reconocimiento de voz real del navegador o los ejemplos de dictado completo y ambiguo). Revisa cómo resalta campos faltantes y rechaza fechas pasadas. |
-| **EP-02 · Google Calendar y aplazamiento** | HU-05, HU-06, HU-12 | En **Ajustes** vincula/desvincula Google Calendar. En cada audiencia pulsa **Aplazar por voz** para mover la fecha y reprogramar la alerta. |
-| **EP-03 · Alerta escalonada** | HU-07, HU-08, HU-09, HU-10, HU-11 | Pulsa **Probar Alerta** arriba a la derecha para vivir el flujo completo: **Llamada Twilio (Tecla 1)** → **SMS con enlace** → **Aviso al Contacto de Respaldo**. |
+| **EP-01 · Registro por voz y manual** | HU-03, HU-04, HU-13 | Toca **Dictar audiencia** y habla (Chrome o Edge), o usa **Escribir el dictado**. Gemini interpreta lo que dijiste; sin clave lo hace el intérprete local. Revisa cómo resalta campos faltantes, la hora sin a.m./p.m. y rechaza fechas pasadas. |
+| **EP-02 · Google Calendar y aplazamiento** | HU-05, HU-06, HU-12 | Al confirmar una audiencia se abre Google Calendar con el evento ya lleno; en la agenda también está **Agregar a Google Calendar**. Pulsa **Aplazar** y dicta la nueva fecha. |
+| **EP-03 · Alerta escalonada** | HU-07, HU-08, HU-09, HU-10, HU-11 | Pulsa **Probar alerta**: **Llamada (tecla 1)** → **segundo intento** → **aviso con enlace** → **contacto de respaldo**. Con las alertas al celular activas, cada paso llega de verdad al teléfono por ntfy y se confirma desde ahí. |
 | **EP-04 · Historial y métricas** | HU-14, HU-15 | Entra a la pestaña **Historial** para filtrar alertas por estado y ver las métricas del piloto (metas: 0 inasistencias, ≥95% confirmadas, ≥80% por voz, <US$0.50). |
 | **EP-05 · Seguridad y privacidad** | HU-01, HU-02 | Pantalla de login con bloqueo tras 5 intentos fallidos, indicador HTTPS/AES-256 y cierre de sesión. |
+
+---
+
+## 🆓 Integraciones reales y gratuitas para la demo
+
+La versión final usa Gemini y Twilio. Para demostrar que el sistema funciona sin pagar, la demo usa:
+
+| Pieza | En la demo | Cómo activarla |
+| :--- | :--- | :--- |
+| **Interpretación del dictado** | Gemini, con el nivel gratuito de Google AI Studio. Si no hay clave o falla, un intérprete local en español (`interprete.js`). | Crea una clave en [aistudio.google.com/apikey](https://aistudio.google.com/apikey) y pégala en **Ajustes → Interpretación con Gemini**. Pulsa **Probar**. La clave se guarda solo en el navegador, nunca en el repositorio. |
+| **Llamada y SMS (Twilio)** | Notificaciones urgentes de [ntfy](https://ntfy.sh), gratis y sin cuenta, con botón **Confirmar** (`alertas.js`). | Instala la app **ntfy** en el celular, suscríbete al tema que aparece en **Ajustes → Alertas al celular**, marca **Enviar las alertas al celular** y pulsa **Enviar notificación de prueba**. El celular del contacto de respaldo se suscribe al tema "-respaldo". |
+| **Google Calendar** | Enlace que abre Google Calendar con el evento ya lleno. | Nada que configurar. Si el navegador bloquea la ventana, usa **Agregar a Google Calendar** en la agenda. |
+
+**Limitaciones de la demo:** la escalada avanza mientras la página está abierta y usa tiempos cortos (30 s, 30 s y 45 s en lugar de 5 y 15 minutos). Los temas de ntfy son públicos para quien conozca el nombre; por eso se generan al azar. El enlace del aviso abre Lexia en el celular cuando la demo está publicada en GitHub Pages; en `localhost` confirma directamente en ntfy.
 
 ---
 

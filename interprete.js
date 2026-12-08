@@ -1,0 +1,261 @@
+// =========================================================================
+// LEXIA — INTÉRPRETE DEL DICTADO (EP-01: HU-03, HU-12)
+// 1) Gemini (nivel gratuito de Google AI Studio) si hay clave en Ajustes.
+// 2) Intérprete local por reglas en español si no hay clave o Gemini falla.
+// Ambos devuelven { fecha: "YYYY-MM-DD", hora: "HH:MM", juzgado, cliente,
+// contraparte, horaAmbigua } y dejan vacío lo que no se dijo con claridad.
+// =========================================================================
+
+const INTEG_KEY = "lexia_integraciones_v1";
+const GEMINI_DEFAULT_MODEL = "gemini-flash-latest";
+
+// Ajustes de integraciones: se guardan aparte de los datos de la demo para que
+// "Restablecer datos de la demo" no borre la clave ni los temas de ntfy.
+function loadIntegrations() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(INTEG_KEY)) || {}; } catch (e) {}
+  return {
+    geminiKey: "",
+    geminiModel: GEMINI_DEFAULT_MODEL,
+    ntfyEnabled: false,
+    ntfyServer: "https://ntfy.sh",
+    ntfyTopic: "lexia-" + randomId(10),
+    ...saved,
+  };
+}
+
+function saveIntegrations() {
+  try { localStorage.setItem(INTEG_KEY, JSON.stringify(integ)); } catch (e) {}
+}
+
+function randomId(len) {
+  const abc = "abcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(bytes, b => abc[b % abc.length]).join("");
+}
+
+let integ = loadIntegrations();
+saveIntegrations(); // fija el tema aleatorio desde la primera visita
+
+// ==================== INTÉRPRETE LOCAL ====================
+const MESES = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+const DIAS_SEMANA = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6 };
+const NUMEROS = {
+  un: 1, uno: 1, una: 1, primero: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
+  once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
+  veinte: 20, veintiuno: 21, veintiun: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
+  veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, treintaiuno: 31,
+};
+
+// Quita tildes para comparar, pero conserva la longitud del texto
+function sinTildes(s) {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+// "diez" -> "10", "treinta y uno" -> "31"
+function palabrasANumeros(t) {
+  return t
+    .replace(/\btreinta y uno\b/g, "31")
+    .replace(/\b(\w+)\b/g, w => (NUMEROS[w] !== undefined ? String(NUMEROS[w]) : w));
+}
+
+function isoDe(y, m, d) {
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+function sumarDias(base, n) {
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + n);
+  return isoDe(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
+function extraerFecha(t, hoy) {
+  if (/\bpasado manana\b/.test(t)) return sumarDias(hoy, 2);
+  // "mañana" como día, sin contar "de la mañana" / "en la mañana"
+  if (/\bmanana\b/.test(t.replace(/\b(?:de|en|por) la manana\b/g, ""))) return sumarDias(hoy, 1);
+  if (/\bhoy\b/.test(t)) return sumarDias(hoy, 0);
+
+  // "10 de diciembre (de 2026)"
+  let m = t.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de\s+|del\s+)?(\d{4}))?/);
+  if (m) return fechaConAnio(+m[1], MESES[m[2]], m[3] ? +m[3] : null, hoy);
+
+  // "10/12" o "10-12-2026"
+  m = t.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
+  if (m) {
+    const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null;
+    return fechaConAnio(+m[1], +m[2], y, hoy);
+  }
+
+  // "el próximo lunes", "el viernes"
+  m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/);
+  if (m) {
+    let diff = (DIAS_SEMANA[m[1]] - hoy.getDay() + 7) % 7;
+    if (diff === 0) diff = 7;
+    return sumarDias(hoy, diff);
+  }
+
+  // "el día 15"
+  m = t.match(/\bel (?:dia )?(\d{1,2})\b(?!\s*(?::|de la|a\.? ?m|p\.? ?m|horas))/);
+  if (m && +m[1] >= 1 && +m[1] <= 31) {
+    let y = hoy.getFullYear(), mes = hoy.getMonth() + 1;
+    if (+m[1] < hoy.getDate()) { mes += 1; if (mes > 12) { mes = 1; y += 1; } }
+    return isoDe(y, mes, +m[1]);
+  }
+  return "";
+}
+
+function fechaConAnio(d, m, y, hoy) {
+  if (m < 1 || m > 12 || d < 1 || d > 31) return "";
+  if (y) return isoDe(y, m, d);
+  // Sin año: la próxima vez que ocurra esa fecha
+  const hoyISO = isoDe(hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate());
+  const esteAnio = isoDe(hoy.getFullYear(), m, d);
+  return esteAnio >= hoyISO ? esteAnio : isoDe(hoy.getFullYear() + 1, m, d);
+}
+
+// Devuelve { hora: "HH:MM" | "", ambigua: bool }
+function extraerHora(t) {
+  if (/\bal mediodia\b|\ba las 12 del mediodia\b/.test(t)) return { hora: "12:00", ambigua: false };
+
+  const m = t.match(/\b(?:a las|a la|las)\s+(\d{1,2})(?:(?::|\.|\s+y\s+)(\d{1,2}|media|cuarto))?(?:\s*(?:horas|hrs|h)\b)?\s*(a\.?\s?m\.?|p\.?\s?m\.?|de la manana|de la tarde|de la noche|del mediodia|en punto)?/)
+    || t.match(/\b(\d{1,2}):(\d{2})\s*(a\.?\s?m\.?|p\.?\s?m\.?|de la manana|de la tarde|de la noche)?/);
+  if (!m) return { hora: "", ambigua: false };
+
+  let h = +m[1];
+  let min = 0;
+  if (m[2] === "media") min = 30;
+  else if (m[2] === "cuarto") min = 15;
+  else if (m[2]) min = +m[2];
+  if (h > 23 || min > 59) return { hora: "", ambigua: false };
+
+  const marca = (m[3] || "").replace(/[\s.]/g, "");
+  if (/^am$|manana/.test(marca)) {
+    if (h === 12) h = 0;
+  } else if (/^pm$|tarde|noche/.test(marca)) {
+    if (h < 12) h += 12;
+  } else if (/mediodia/.test(marca)) {
+    // "las 12 del mediodía"
+  } else if (h >= 1 && h <= 12 && !(h === 12)) {
+    // "a las 3" sin a.m. ni p.m.: no se adivina (RF-03.3)
+    return { hora: "", ambigua: true };
+  }
+  return { hora: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`, ambigua: false };
+}
+
+// Busca un fragmento en el texto original (con tildes y mayúsculas) usando
+// la posición encontrada en el texto normalizado.
+function recortar(original, normal, regex) {
+  const m = normal.match(regex);
+  if (!m) return "";
+  const grupo = m[1];
+  const inicio = m.index + m[0].indexOf(grupo);
+  return limpiarNombre(original.slice(inicio, inicio + grupo.length));
+}
+
+function limpiarNombre(s) {
+  s = s.trim().replace(/^(?:el|la|los|las|de|del)\s+/i, "").replace(/[,;:]+$/, "").replace(/\s+y$/i, "").trim();
+  // Quita el punto final, salvo en abreviaturas como "S.R.L."
+  if (/\.$/.test(s) && !/\b[A-Z]\.$/.test(s)) s = s.slice(0, -1);
+  if (/(?:\b[A-Z]\.){2,}[A-Z]$/.test(s)) s += ".";
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+}
+
+const FIN = String.raw`(?=\s*(?:,|;|\.\s|\.$|\bcliente\b|\bcontra\b|\bvs\b|\bversus\b|\ba las\b|\bel dia\b|\bpara\b|\bcon fecha\b|$))`;
+
+function interpretarLocal(texto, hoy = new Date()) {
+  const original = String(texto || "").replace(/\s+/g, " ").trim();
+  // Texto normalizado del mismo largo que el original (sin tildes, minúsculas)
+  const normal = sinTildes(original).toLowerCase();
+  // Para fechas y horas se convierten las palabras a números
+  const conNumeros = palabrasANumeros(normal);
+
+  const { hora, ambigua } = extraerHora(conNumeros);
+  const fecha = extraerFecha(conNumeros, hoy);
+
+  const ordinal = String.raw`(?:(?:primer|primera|primero|segundo|segunda|tercer|tercera|tercero|cuarto|cuarta|quinto|quinta|sexto|sexta|septimo|septima|octavo|octava|noveno|novena|decimo|decima|\d{1,2}\s*(?:ra|da|do|ro|to|ta|vo|va|mo|ma|no|na|er|°|º)?)\s+)?`;
+  const juzgado = recortar(original, normal,
+    new RegExp(String.raw`(${ordinal}(?:juzgado|tribunal|sala|corte|camara|suprema|jurisdiccion|juez de paz)\b.*?)` + FIN));
+
+  const cliente = recortar(original, normal,
+    new RegExp(String.raw`\bcliente(?:s)?(?:\s+es|\s+son|:)?\s+(.+?)(?=\s*(?:,|;|\.\s|\.$|\bcontra\b|\bvs\.?\b|\bversus\b|\ben el\b|\ben la\b|\ba las\b|$))`));
+
+  const contraparte = recortar(original, normal,
+    new RegExp(String.raw`\b(?:contra|vs\.?|versus|contraparte(?:\s+es)?:?)\s+(.+?)(?=\s*(?:,|;|\.\s|\.$|\ben el\b|\ben la\b|\ba las\b|$))`));
+
+  return { fecha, hora, juzgado, cliente, contraparte, horaAmbigua: ambigua, motor: "local" };
+}
+
+// ==================== GEMINI ====================
+function hoyLargo(hoy = new Date()) {
+  return hoy.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+async function interpretarConGemini(texto, { soloFechaHora = false, timeoutMs = 12000 } = {}) {
+  const hoy = new Date();
+  const prompt = `Eres el asistente de agenda de una abogada en República Dominicana.
+Hoy es ${hoyLargo(hoy)} (${todayISO()}). Zona horaria: America/Santo_Domingo.
+Extrae los datos de la audiencia del dictado. Reglas:
+- fecha en formato YYYY-MM-DD. Si no se dice el año, usa la próxima vez que ocurra esa fecha. Si no se menciona, deja "".
+- hora en formato 24 h HH:MM. Si la hora es de 1 a 12 y no se dice a.m./p.m., "de la mañana", "de la tarde" o "de la noche", deja "" y pon horaAmbigua en true. No adivines.
+- juzgado, cliente y contraparte tal como se dijeron, con mayúsculas correctas. Si no se mencionan, deja "".
+${soloFechaHora ? "- Es un aplazamiento: solo importan la nueva fecha y la nueva hora; deja juzgado, cliente y contraparte en \"\".\n" : ""}
+Dictado: """${texto}"""`;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const model = (integ.geminiModel || GEMINI_DEFAULT_MODEL).trim();
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": integ.geminiKey.trim() },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              fecha: { type: "STRING" },
+              hora: { type: "STRING" },
+              horaAmbigua: { type: "BOOLEAN" },
+              juzgado: { type: "STRING" },
+              cliente: { type: "STRING" },
+              contraparte: { type: "STRING" },
+            },
+            required: ["fecha", "hora", "horaAmbigua", "juzgado", "cliente", "contraparte"],
+          },
+        },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.error?.message || `Gemini respondió ${res.status}`);
+    const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    const r = JSON.parse(raw);
+    return {
+      fecha: /^\d{4}-\d{2}-\d{2}$/.test(r.fecha) ? r.fecha : "",
+      hora: /^\d{2}:\d{2}$/.test(r.hora) ? r.hora : "",
+      juzgado: String(r.juzgado || "").trim(),
+      cliente: String(r.cliente || "").trim(),
+      contraparte: String(r.contraparte || "").trim(),
+      horaAmbigua: Boolean(r.horaAmbigua),
+      motor: "gemini",
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Punto de entrada: intenta Gemini y, si falla, usa el intérprete local
+async function interpretarDictado(texto, opciones = {}) {
+  if (integ.geminiKey) {
+    try {
+      return await interpretarConGemini(texto, opciones);
+    } catch (e) {
+      const local = interpretarLocal(texto);
+      local.aviso = `Gemini no respondió (${e.name === "AbortError" ? "tiempo agotado" : e.message}). Se usó el intérprete local.`;
+      return local;
+    }
+  }
+  return interpretarLocal(texto);
+}

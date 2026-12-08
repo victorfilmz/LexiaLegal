@@ -3,7 +3,7 @@
 // Cubre EP-01, EP-02, EP-03, EP-04 y EP-05 del SRS (Jira Proyecto KAN)
 // =========================================================================
 
-const STORAGE_KEY = "lexia_legal_demo_v3";
+const STORAGE_KEY = "lexia_legal_demo_v4";
 
 // Estado inicial realista para la presentación
 const defaultState = {
@@ -25,7 +25,7 @@ const defaultState = {
       cliente: "María Peña",
       contraparte: "Inversiones Ozama, S.R.L.",
       origen: "voz",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "pendiente",
       alertDetail: "Programada 2 h antes"
     },
@@ -37,7 +37,7 @@ const defaultState = {
       cliente: "Inversiones del Norte",
       contraparte: "Sucesión Familia Gómez",
       origen: "voz",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "pendiente",
       alertDetail: "Programada 2 h antes"
     },
@@ -49,7 +49,7 @@ const defaultState = {
       cliente: "Constructora Caribe S.R.L.",
       contraparte: "Banco Nacional del Este",
       origen: "voz",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "pendiente",
       alertDetail: "Programada 2 h antes"
     },
@@ -61,7 +61,7 @@ const defaultState = {
       cliente: "Distribuidora Ozama",
       contraparte: "Logística Express",
       origen: "manual",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "pendiente",
       alertDetail: "Programada 2 h antes"
     },
@@ -73,7 +73,7 @@ const defaultState = {
       cliente: "Ana Lucía Ramírez",
       contraparte: "Inmobiliaria del Este",
       origen: "voz",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "pendiente",
       alertDetail: "Programada 2 h antes"
     },
@@ -85,7 +85,7 @@ const defaultState = {
       cliente: "Carlos Manuel Herrera",
       contraparte: "Ministerio Público",
       origen: "voz",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "confirmada",
       alertDetail: "Confirmó con la tecla 1 a las 7:02 a.m."
     },
@@ -97,7 +97,7 @@ const defaultState = {
       cliente: "María Fernanda López",
       contraparte: "Textiles Dominicanos S.A.",
       origen: "manual",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "escalada",
       alertDetail: "Sin confirmar 15 min después del SMS; se avisó a Lic. Roberto Díaz"
     },
@@ -109,7 +109,7 @@ const defaultState = {
       cliente: "Distribuidora Ozama",
       contraparte: "Logística Express",
       origen: "voz",
-      calendarSynced: true,
+      calendarSynced: false,
       alertStatus: "confirmada",
       alertDetail: "Confirmó desde el enlace del SMS a la 1:12 p.m."
     }
@@ -152,6 +152,12 @@ function saveState() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Enlace de confirmación abierto desde el celular (paso "SMS" de la alerta)
+  const params = new URLSearchParams(location.search);
+  if (params.has("confirmar")) {
+    handleRemoteConfirm(params);
+    return;
+  }
   const today = new Date().toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" });
   document.querySelectorAll(".todayLabel").forEach(el => (el.textContent = capitalize(today)));
   buildWave();
@@ -344,8 +350,8 @@ function renderUpcoming() {
                 Llamada a las <span class="num text-ink-2">${alertTime(h.hora)}</span>
                 <span class="mx-1.5 text-line">|</span>
                 ${h.calendarSynced
-                  ? `<span class="text-moss-600">En Google Calendar</span>`
-                  : `<span class="text-ochre-600">Sin sincronizar</span>`}
+                  ? `<button onclick="addToGoogleCalendar('${h.id}')" title="Abrir de nuevo en Google Calendar" class="text-moss-600 hover:underline underline-offset-2">En Google Calendar</button>`
+                  : `<button onclick="addToGoogleCalendar('${h.id}')" class="font-medium text-ochre-600 hover:underline underline-offset-2">Agregar a Google Calendar</button>`}
               </p>
             </div>
             <div class="col-start-2 sm:col-start-auto sm:pt-px">
@@ -417,6 +423,11 @@ function openVoiceModal(postponeId = null) {
     ? "Di la nueva fecha y hora de la audiencia."
     : "Di la fecha, hora, juzgado, cliente y contraparte.";
   setMicButton(false);
+  document.getElementById("typedDictation").value = "";
+  document.getElementById("typedDictation").placeholder = postponeId
+    ? "Ej.: Se aplazó para el 15 de diciembre a las 11 de la mañana."
+    : ejemploDictado("completo");
+  document.getElementById("typedDictationBox").open = false;
   document.getElementById("voiceModal").classList.remove("hidden");
 }
 
@@ -448,8 +459,8 @@ function toggleVoiceRecording() {
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
-    // Navegador sin Web Speech API: se simula un dictado completo
-    simulateDictation("completo");
+    // Navegador sin Web Speech API (p. ej. Firefox): se escribe el dictado
+    showTypedFallback("Este navegador no reconoce voz. Usa Chrome o Edge, o escribe el dictado abajo.");
     return;
   }
 
@@ -472,17 +483,28 @@ function toggleVoiceRecording() {
     document.getElementById("voiceTranscriptPreview").textContent = `“${finalText || interim}”`;
   };
 
-  speechRecognition.onerror = () => {
+  speechRecognition.onerror = (ev) => {
     stopSpeechIfActive();
-    simulateDictation("completo");
+    showTypedFallback(ev.error === "not-allowed" || ev.error === "service-not-allowed"
+      ? "No hay permiso para usar el micrófono. Escribe el dictado abajo."
+      : ev.error === "no-speech"
+        ? "No se escuchó nada. Intenta de nuevo o escribe el dictado abajo."
+        : "El reconocimiento de voz falló. Escribe el dictado abajo.");
   };
 
   speechRecognition.onend = () => {
     stopSpeechIfActive();
-    if (finalText.trim().length > 5) processWithGeminiSimulation(finalText);
+    if (finalText.trim().length > 5) processDictation(finalText);
   };
 
   speechRecognition.start();
+}
+
+function showTypedFallback(msg) {
+  document.getElementById("voiceStatusText").textContent = msg;
+  const box = document.getElementById("typedDictationBox");
+  box.open = true;
+  document.getElementById("typedDictation").focus();
 }
 
 function stopSpeechIfActive() {
@@ -497,50 +519,84 @@ function stopSpeechIfActive() {
   }
 }
 
-function simulateDictation(tipo) {
-  const texto = tipo === "completo"
-    ? "Audiencia el 10 de diciembre a las 10:00 a.m. en el Segundo Juzgado Civil, cliente Constructora Caribe contra Banco Nacional."
-    : "Tengo audiencia el 12 de diciembre a las 3 en el Tribunal de Tierras, cliente María López.";
-  document.getElementById("voiceTranscriptPreview").textContent = `“${texto}”`;
-  processWithGeminiSimulation(texto, tipo);
+// Ejemplos para cuando el navegador no tiene micrófono (fechas relativas a hoy)
+function ejemploDictado(tipo) {
+  const d = new Date();
+  d.setDate(d.getDate() + (tipo === "completo" ? 2 : 4));
+  const fecha = `${d.getDate()} de ${MONTHS_LONG[d.getMonth()]}`;
+  return tipo === "completo"
+    ? `Audiencia el ${fecha} a las 10:00 a.m. en el Segundo Juzgado Civil, cliente Constructora Caribe contra Banco Nacional.`
+    : `Tengo audiencia el ${fecha} a las 3 en el Tribunal de Tierras, cliente María López.`;
 }
 
-function processWithGeminiSimulation(texto, tipoForzado = null) {
-  document.getElementById("voiceStatusText").textContent = "Interpretando el dictado…";
+function simulateDictation(tipo) {
+  const texto = ejemploDictado(tipo);
+  document.getElementById("voiceTranscriptPreview").textContent = `“${texto}”`;
+  processDictation(texto);
+}
 
-  setTimeout(() => {
-    closeVoiceModal();
+// Dictado escrito: útil si el micrófono no está disponible durante la demo
+function submitTypedDictation() {
+  const box = document.getElementById("typedDictation");
+  const texto = box.value.trim();
+  if (texto.length < 6) {
+    showToast("Escribe el dictado de la audiencia.");
+    return;
+  }
+  stopSpeechIfActive();
+  document.getElementById("voiceTranscriptPreview").textContent = `“${texto}”`;
+  processDictation(texto);
+}
 
-    if (editingHearingId) {
-      const existing = state.hearings.find(h => h.id === editingHearingId);
-      openReviewModal({
-        fecha: "2026-12-15",
-        hora: "11:00",
-        juzgado: existing ? existing.juzgado : "1ra Sala Civil",
-        cliente: existing ? existing.cliente : "",
-        contraparte: existing ? existing.contraparte : ""
-      }, "Al confirmar se mueve el evento en Google Calendar y se reprograma la llamada.");
-      return;
-    }
+async function processDictation(texto) {
+  const postponeId = editingHearingId;
+  document.getElementById("voiceStatusText").textContent = integ.geminiKey
+    ? "Gemini está interpretando el dictado…"
+    : "Interpretando el dictado…";
 
-    if (tipoForzado === "incompleto") {
-      openReviewModal({
-        fecha: "2026-12-12",
-        hora: "", // Ambiguo: no dijo a.m. ni p.m. (RF-03.3)
-        juzgado: "Tribunal de Tierras",
-        cliente: "María López",
-        contraparte: ""
-      }, "Faltan datos: la hora no indica a.m. o p.m. y no se mencionó la contraparte.");
-    } else {
-      openReviewModal({
-        fecha: "2026-12-10",
-        hora: "10:00",
-        juzgado: "Segundo Juzgado Civil del DN",
-        cliente: "Constructora Caribe S.R.L.",
-        contraparte: "Banco Nacional"
-      });
-    }
-  }, 1100);
+  const started = Date.now();
+  const r = await interpretarDictado(texto, { soloFechaHora: Boolean(postponeId) });
+  // Pausa mínima para que se lea el estado en pantalla
+  const wait = Math.max(0, 700 - (Date.now() - started));
+  await new Promise(res => setTimeout(res, wait));
+
+  closeVoiceModal();
+  editingHearingId = postponeId; // closeVoiceModal no lo borra, pero se asegura
+
+  const motor = r.motor === "gemini" ? "Gemini" : "el intérprete local";
+  const notas = [];
+  if (r.aviso) notas.push(r.aviso);
+
+  if (postponeId) {
+    const existing = state.hearings.find(h => h.id === postponeId) || {};
+    const faltan = [];
+    if (!r.fecha) faltan.push("la nueva fecha");
+    if (!r.hora) faltan.push(r.horaAmbigua ? "si la hora es a.m. o p.m." : "la nueva hora");
+    if (faltan.length) notas.push(`No quedó claro ${faltan.join(" ni ")}. Complétalo antes de confirmar.`);
+    notas.push("Al confirmar se reprograma la llamada y puedes actualizar el evento en Google Calendar.");
+    openReviewModal({
+      fecha: r.fecha || existing.fecha,
+      hora: r.hora,
+      juzgado: existing.juzgado || "",
+      cliente: existing.cliente || "",
+      contraparte: existing.contraparte || ""
+    }, notas.join(" "), null, motor);
+    return;
+  }
+
+  const faltan = [];
+  if (!r.fecha) faltan.push("la fecha");
+  if (!r.hora) faltan.push(r.horaAmbigua ? "si la hora es a.m. o p.m." : "la hora");
+  if (!r.juzgado) faltan.push("el juzgado");
+  if (!r.cliente) faltan.push("el cliente");
+  if (!r.contraparte) faltan.push("la contraparte");
+  if (faltan.length) notas.push(`Faltan datos: no quedó claro ${listaES(faltan)}.`);
+
+  openReviewModal(r, notas.join(" ") || null, null, motor);
+}
+
+function listaES(items) {
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ni ${items[items.length - 1]}`;
 }
 
 function openManualModal() {
@@ -549,11 +605,11 @@ function openManualModal() {
   openReviewModal({ fecha: "", hora: "", juzgado: "", cliente: "", contraparte: "" }, null, "Nueva audiencia");
 }
 
-function openReviewModal(data, warningMsg = null, customTitle = null) {
+function openReviewModal(data, warningMsg = null, customTitle = null, motor = null) {
   document.getElementById("reviewModalTitle").textContent = customTitle || (editingHearingId ? "Aplazar audiencia" : "Revisar audiencia");
   document.getElementById("reviewModalSub").textContent = currentOrigin === "manual"
     ? "Completa los datos de la audiencia. Nada se guarda hasta que confirmes."
-    : "Esto es lo que entendí del dictado. Revísalo antes de guardar.";
+    : `Esto es lo que entendió ${motor || "Lexia"} del dictado. Revísalo antes de guardar.`;
   document.getElementById("fFecha").value = data.fecha || "";
   document.getElementById("fHora").value = data.hora || "";
   document.getElementById("fJuzgado").value = data.juzgado || "";
@@ -604,27 +660,38 @@ function confirmHearing(e) {
   const cliente = document.getElementById("fCliente").value.trim();
   const contraparte = document.getElementById("fContraparte").value.trim();
 
-  if (editingHearingId) {
-    const h = state.hearings.find(x => x.id === editingHearingId);
+  let h;
+  const postponed = Boolean(editingHearingId);
+  if (postponed) {
+    h = state.hearings.find(x => x.id === editingHearingId);
     if (h) {
       Object.assign(h, { fecha, hora, juzgado, cliente, contraparte });
-      h.calendarSynced = state.calendarLinked;
+      h.calendarSynced = false;
       h.alertDetail = `Reprogramada ${state.leadTimeHours} h antes por aplazamiento`;
     }
-    showToast("Audiencia aplazada. La llamada se reprogramó.");
   } else {
-    state.hearings.unshift({
+    h = {
       id: "AUD-" + Math.floor(200 + Math.random() * 800),
       fecha, hora, juzgado, cliente, contraparte,
       origen: currentOrigin,
-      calendarSynced: state.calendarLinked,
+      calendarSynced: false,
       alertStatus: "pendiente",
       alertDetail: `Programada ${state.leadTimeHours} h antes`
-    });
-    showToast(state.calendarLinked
-      ? "Audiencia confirmada y agregada a Google Calendar."
-      : "Audiencia confirmada. Falta vincular Google Calendar.");
+    };
+    state.hearings.unshift(h);
   }
+
+  // Google Calendar: se abre el evento ya lleno (el envío del formulario es un gesto del usuario)
+  let calMsg = "";
+  if (h && state.calendarLinked) {
+    if (openInGoogleCalendar(h)) {
+      h.calendarSynced = true;
+      calMsg = postponed ? " Se abrió Google Calendar con la nueva fecha; borra el evento anterior." : " Se abrió Google Calendar para guardarla.";
+    } else {
+      calMsg = " Toca \"Agregar a Google Calendar\" en la agenda.";
+    }
+  }
+  showToast((postponed ? "Audiencia aplazada. La llamada se reprogramó." : "Audiencia confirmada.") + calMsg, calMsg ? 4500 : 2800);
 
   saveState();
   closeReviewModal();
@@ -637,15 +704,130 @@ function escTarget() {
   return state.hearings.find(h => h.id === escTargetId) || upcomingHearings()[0] || state.hearings[0];
 }
 
+// La prueba recorre la escalada real: si las alertas al celular (ntfy) están
+// activas, cada paso envía una notificación de verdad y espera la confirmación.
+let escRun = null;
+
 function openEscalationSimulator() {
   const next = upcomingHearings()[0] || state.hearings[0];
-  escTargetId = next ? next.id : null;
-  escRenderCall();
+  if (!next) {
+    showToast("No hay audiencias para probar la alerta.");
+    return;
+  }
+  escStop();
+  escTargetId = next.id;
+  escRun = { id: randomId(6), real: ntfyReady(), stage: null, timer: null, tick: null, deadline: 0, sent: "", error: "" };
+  if (escRun.real) {
+    const runId = escRun.id;
+    escRun.es = ntfyListen(msg => {
+      const ack = parseConfirm(msg);
+      if (ack && escRun && ack.runId === runId) escConfirm(ack.canal, true);
+    });
+    escRun.tick = setInterval(escUpdateLive, 500);
+  }
+  document.getElementById("escSubtitle").textContent = escRun.real
+    ? `Las alertas llegan de verdad al celular por ntfy. Tiempos acortados para la demo: ${ESC_DEMO_SECONDS.call2} s, ${ESC_DEMO_SECONDS.sms} s y ${ESC_DEMO_SECONDS.backup} s.`
+    : "Modo simulado. Activa las alertas al celular en Ajustes para recibirlas de verdad.";
   document.getElementById("escalationModal").classList.remove("hidden");
+  escGo("call1");
 }
 
 function closeEscalationSimulator() {
+  const wasRunning = escRun && escRun.real && !["backup", "done"].includes(escRun.stage);
+  escStop();
   document.getElementById("escalationModal").classList.add("hidden");
+  if (wasRunning) showToast("Prueba de alerta detenida.");
+}
+
+function escStop() {
+  if (!escRun) return;
+  clearTimeout(escRun.timer);
+  clearInterval(escRun.tick);
+  if (escRun.es) escRun.es.close();
+  escRun = null;
+}
+
+const ESC_NEXT = { call1: "call2", call2: "sms", sms: "backup" };
+
+// Avanza a un paso: lo dibuja, envía la notificación real y programa el siguiente
+function escGo(stage) {
+  if (!escRun) return;
+  clearTimeout(escRun.timer);
+  escRun.stage = stage;
+  const h = escTarget();
+
+  if (stage === "call1" || stage === "call2") escRenderCall(stage === "call2");
+  else if (stage === "sms") escRenderSMS();
+  else if (stage === "backup") escRenderBackup();
+
+  if (!escRun || !escRun.real) return;
+
+  const sendBackup = stage !== "backup" || state.backupContact;
+  if (sendBackup) escSend(stage, h);
+
+  const next = ESC_NEXT[stage];
+  if (next) {
+    const secs = ESC_DEMO_SECONDS[next];
+    escRun.deadline = Date.now() + secs * 1000;
+    escRun.timer = setTimeout(() => escGo(next), secs * 1000);
+  } else {
+    // Último paso: ya no se esperan confirmaciones
+    escRun.deadline = 0;
+    clearInterval(escRun.tick);
+    if (escRun.es) escRun.es.close();
+    escRun.es = null;
+  }
+  escUpdateLive();
+}
+
+async function escSend(stage, h) {
+  const run = escRun;
+  const payload = ntfyMessageFor(stage, h, run.id);
+  run.sent = "Enviando al celular…";
+  run.error = "";
+  escUpdateLive();
+  try {
+    await ntfyPublish(payload);
+    run.sent = stage === "backup" ? "Aviso enviado al celular del respaldo." : "Notificación enviada a tu celular.";
+  } catch (e) {
+    run.error = `No se pudo enviar por ntfy: ${e.message}`;
+  }
+  if (escRun === run) escUpdateLive();
+}
+
+function escUpdateLive() {
+  const el = document.getElementById("escLive");
+  if (!el || !escRun || !escRun.real) return;
+  if (escRun.error) {
+    el.innerHTML = `<span class="text-alarm-600">${esc(escRun.error)}</span>`;
+    return;
+  }
+  let txt = escRun.sent;
+  if (escRun.deadline) {
+    const s = Math.max(0, Math.ceil((escRun.deadline - Date.now()) / 1000));
+    txt += ` Esperando confirmación · siguiente paso en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  el.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-moss-500 mr-1.5 align-middle"></span>${esc(txt)}`;
+}
+
+const CONFIRM_DETAIL = {
+  llamada: ["Confirmó con la tecla 1 durante la llamada", "Confirmó desde la notificación en el celular"],
+  llamada2: ["Confirmó con la tecla 1 en el segundo intento", "Confirmó desde el segundo aviso en el celular"],
+  sms: ["Confirmó desde el enlace del SMS", "Confirmó desde el enlace del aviso en el celular"],
+};
+
+// Confirmación: local (botones de la pantalla) o remota (desde el celular)
+function escConfirm(canal, remoto = false) {
+  const h = escTarget();
+  if (h && h.alertStatus === "pendiente") {
+    h.alertStatus = "confirmada";
+    h.alertDetail = (CONFIRM_DETAIL[canal] || CONFIRM_DETAIL.llamada)[remoto ? 1 : 0];
+    saveState();
+    renderAll();
+  }
+  escStop();
+  document.getElementById("escalationModal").classList.add("hidden");
+  showToast(remoto ? "Audiencia confirmada desde el celular." : "Audiencia confirmada.", remoto ? 4500 : 2800);
 }
 
 // ---- Teléfono ----
@@ -690,19 +872,22 @@ function escRender({ step, total = 3, title, caption = "", device, actions }) {
       ${caption ? `<p class="text-[13px] text-muted mt-0.5">${caption}</p>` : ""}
     </div>
     <div class="mt-5">${device}</div>
-    <div class="mt-5 flex flex-wrap justify-center gap-2">${actions}</div>`;
+    <p id="escLive" class="mt-4 text-[13px] text-ink-2 text-center min-h-[20px]"></p>
+    <div class="mt-3 flex flex-wrap justify-center gap-2">${actions}</div>`;
 }
 
-function escRenderCall() {
+function escRenderCall(second = false) {
   const h = escTarget();
-  renderLadder("ladderEsc", { active: 0 });
+  const hangup = second ? "escGo('sms')" : "escGo('call2')";
+  const canal = second ? "llamada2" : "llamada";
+  renderLadder("ladderEsc", second ? { active: 1, done: [0] } : { active: 0 });
   const keys = [1, 2, 3, 4, 5, 6].map(k => k === 1
-    ? `<button onclick="escConfirmByKey1()" aria-label="Tecla 1: confirmar" class="w-11 h-11 mx-auto rounded-full bg-ochre-400 hover:bg-[#DCAD55] text-wine-950 text-lg font-semibold ring-call transition-colors">1</button>`
+    ? `<button onclick="escConfirm('${canal}')" aria-label="Tecla 1: confirmar" class="w-11 h-11 mx-auto rounded-full bg-ochre-400 hover:bg-[#DCAD55] text-wine-950 text-lg font-semibold ring-call transition-colors">1</button>`
     : `<span class="w-11 h-11 mx-auto rounded-full bg-white/10 text-white/80 text-lg flex items-center justify-center">${k}</span>`).join("");
   escRender({
     step: 1,
-    title: `Llamada a las ${alertTime(h.hora)}`,
-    caption: "Al contestar, Lexia lee los datos y pide confirmar con la tecla 1.",
+    title: second ? "Segundo intento de llamada" : `Llamada a las ${alertTime(h.hora)}`,
+    caption: second ? "No contestó o colgó sin confirmar: Lexia vuelve a llamar." : "Al contestar, Lexia lee los datos y pide confirmar con la tecla 1.",
     device: phone(`
       <div class="flex-1 flex flex-col items-center px-4 pt-4 pb-5 text-center">
         <p class="text-[11px] text-white/55">En llamada</p>
@@ -715,29 +900,17 @@ function escRenderCall() {
         </div>
         <p class="mt-4 text-[12px] font-semibold text-ochre-400">Presione 1 para confirmar</p>
         <div class="grid grid-cols-3 gap-y-2.5 gap-x-3 mt-3 w-[180px]">${keys}</div>
-        <button onclick="escStepToSMS()" aria-label="Colgar sin confirmar" class="mt-auto w-12 h-12 rounded-full bg-alarm-600 hover:bg-[#C4321F] flex items-center justify-center transition-colors">
+        <button onclick="${hangup}" aria-label="Colgar sin confirmar" class="mt-auto w-12 h-12 rounded-full bg-alarm-600 hover:bg-[#C4321F] flex items-center justify-center transition-colors">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </button>
       </div>`, { dark: true, clock: alertTime(h.hora).replace(/ [ap]\.m\.$/, "") }),
     actions: `
-      <button onclick="escConfirmByKey1()" class="btn btn-primary">Presiona 1 y confirma</button>
-      <button onclick="escStepToSMS()" class="btn btn-line">No contesta</button>`
+      <button onclick="escConfirm('${canal}')" class="btn btn-primary">Presiona 1 y confirma</button>
+      <button onclick="${hangup}" class="btn btn-line">No contesta</button>`
   });
 }
 
-function escConfirmByKey1() {
-  const h = escTarget();
-  if (h && h.alertStatus === "pendiente") {
-    h.alertStatus = "confirmada";
-    h.alertDetail = "Confirmó con la tecla 1 durante la llamada";
-    saveState();
-    renderAll();
-  }
-  closeEscalationSimulator();
-  showToast("Audiencia confirmada con la tecla 1.");
-}
-
-function escStepToSMS() {
+function escRenderSMS() {
   const h = escTarget();
   renderLadder("ladderEsc", { active: 2, done: [0, 1] });
   escRender({
@@ -746,28 +919,16 @@ function escStepToSMS() {
     caption: "El enlace del mensaje también confirma la audiencia.",
     device: phone(smsScreen([
       { html: "No confirmaste la llamada de alerta." },
-      { html: `Audiencia hoy, ${formatTime12(h.hora)}<br>${esc(h.juzgado)}<br>Cliente: ${esc(h.cliente)}<br><button onclick="escConfirmBySMS()" class="mt-1.5 font-semibold text-wine-700 underline underline-offset-2">lexia.app/c/7KQ2</button>` },
+      { html: `Audiencia hoy, ${formatTime12(h.hora)}<br>${esc(h.juzgado)}<br>Cliente: ${esc(h.cliente)}<br><button onclick="escConfirm('sms')" class="mt-1.5 font-semibold text-wine-700 underline underline-offset-2">lexia.app/c/7KQ2</button>` },
       { html: "Si no confirmas en 15 minutos avisaremos a tu contacto de respaldo.", muted: true },
     ]), { clock: "7:12" }),
     actions: `
-      <button onclick="escConfirmBySMS()" class="btn btn-primary">Abre el enlace y confirma</button>
-      <button onclick="escStepToBackup()" class="btn btn-line">Pasan 15 minutos</button>`
+      <button onclick="escConfirm('sms')" class="btn btn-primary">Abre el enlace y confirma</button>
+      <button onclick="escGo('backup')" class="btn btn-line">Pasan 15 minutos</button>`
   });
 }
 
-function escConfirmBySMS() {
-  const h = escTarget();
-  if (h && h.alertStatus === "pendiente") {
-    h.alertStatus = "confirmada";
-    h.alertDetail = "Confirmó desde el enlace del SMS";
-    saveState();
-    renderAll();
-  }
-  closeEscalationSimulator();
-  showToast("Audiencia confirmada desde el SMS.");
-}
-
-function escStepToBackup() {
+function escRenderBackup() {
   const h = escTarget();
   const hasBackup = Boolean(state.backupContact);
   const backupName = hasBackup ? state.backupContact.name : "";
@@ -775,7 +936,7 @@ function escStepToBackup() {
   if (h && h.alertStatus === "pendiente") {
     h.alertStatus = hasBackup ? "escalada" : "fallida";
     h.alertDetail = hasBackup
-      ? `Sin confirmar 15 min después del SMS; se avisó a ${backupName}`
+      ? `Sin confirmar 15 min después del SMS; se avisó a ${backupName}${escRun && escRun.real ? " por ntfy" : ""}`
       : "Sin confirmar y sin contacto de respaldo registrado";
     saveState();
     renderAll();
@@ -863,18 +1024,20 @@ function syncConfigUI() {
   const desk = document.getElementById("calStatusDesk");
 
   if (state.calendarLinked) {
-    calLabel.innerHTML = `<span class="text-moss-600 font-medium">Vinculado</span> <span class="text-muted">dra.martinez@gmail.com</span>`;
-    btnCal.textContent = "Desvincular";
+    calLabel.innerHTML = `<span class="text-moss-600 font-medium">Activado.</span> <span class="text-muted">Se abre al confirmar cada audiencia.</span>`;
+    btnCal.textContent = "Desactivar";
     btnCal.className = "btn btn-line !h-8 !text-[13px] shrink-0";
-    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Google Calendar vinculado</span>`;
+    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Google Calendar activado</span>`;
   } else {
-    calLabel.innerHTML = `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Las audiencias no se agregan a tu calendario.</span>`;
-    btnCal.textContent = "Vincular";
+    calLabel.innerHTML = `<span class="text-ochre-600 font-medium">Desactivado.</span> <span class="text-muted">Agrega cada audiencia desde la agenda.</span>`;
+    btnCal.textContent = "Activar";
     btnCal.className = "btn btn-primary !h-8 !text-[13px] shrink-0";
-    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular</span>`;
+    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar desactivado</span>`;
   }
 
   document.getElementById("leadTimeSelect").value = String(state.leadTimeHours);
+  syncGeminiUI();
+  syncNtfyUI();
   document.getElementById("noBackupBanner").classList.toggle("hidden", Boolean(state.backupContact && state.backupContact.phone));
 }
 
@@ -882,8 +1045,21 @@ function toggleCalendar() {
   state.calendarLinked = !state.calendarLinked;
   saveState();
   syncConfigUI();
+  showToast(state.calendarLinked
+    ? "Al confirmar una audiencia se abrirá Google Calendar."
+    : "Google Calendar desactivado. Puedes agregar cada audiencia desde la agenda.");
+}
+
+function addToGoogleCalendar(id) {
+  const h = state.hearings.find(x => x.id === id);
+  if (!h) return;
+  if (!openInGoogleCalendar(h)) {
+    showToast("El navegador bloqueó la ventana. Permite las ventanas emergentes.", 4500);
+    return;
+  }
+  h.calendarSynced = true;
+  saveState();
   renderUpcoming();
-  showToast(state.calendarLinked ? "Google Calendar vinculado." : "Google Calendar desvinculado.");
 }
 
 function updateLeadTime() {
@@ -928,6 +1104,109 @@ function clearBackupContact() {
   saveState();
   syncConfigUI();
   showToast("Contacto de respaldo eliminado.");
+}
+
+// ==================== AJUSTES: GEMINI ====================
+function syncGeminiUI() {
+  const st = document.getElementById("geminiStatus");
+  if (!st) return;
+  document.getElementById("geminiKey").value = integ.geminiKey;
+  document.getElementById("geminiModel").value = integ.geminiModel || GEMINI_DEFAULT_MODEL;
+  st.innerHTML = integ.geminiKey
+    ? `<span class="text-moss-600 font-medium">Activo.</span> <span class="text-muted">El dictado se envía a Gemini.</span>`
+    : `<span class="text-ochre-600 font-medium">Sin clave.</span> <span class="text-muted">Se usa el intérprete local.</span>`;
+}
+
+function saveGeminiSettings() {
+  integ.geminiKey = document.getElementById("geminiKey").value.trim();
+  integ.geminiModel = document.getElementById("geminiModel").value.trim() || GEMINI_DEFAULT_MODEL;
+  saveIntegrations();
+  syncGeminiUI();
+  showToast(integ.geminiKey ? "Clave de Gemini guardada." : "Sin clave: se usará el intérprete local.");
+}
+
+async function testGemini() {
+  saveGeminiSettings();
+  if (!integ.geminiKey) return;
+  const btn = document.getElementById("btnTestGemini");
+  btn.disabled = true;
+  btn.textContent = "Probando…";
+  try {
+    const r = await interpretarConGemini(ejemploDictado("completo"));
+    showToast(`Gemini respondió: ${formatDateES(r.fecha)}, ${formatTime12(r.hora)}, ${r.cliente}.`);
+  } catch (e) {
+    showToast(`Gemini no respondió: ${e.name === "AbortError" ? "tiempo agotado" : e.message}`, 6000);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Probar";
+  }
+}
+
+function clearGeminiKey() {
+  integ.geminiKey = "";
+  saveIntegrations();
+  syncGeminiUI();
+  showToast("Clave de Gemini eliminada.");
+}
+
+// ==================== AJUSTES: ALERTAS AL CELULAR (ntfy) ====================
+function syncNtfyUI() {
+  const cb = document.getElementById("ntfyEnabled");
+  if (!cb) return;
+  cb.checked = Boolean(integ.ntfyEnabled);
+  document.getElementById("ntfyTopicLabel").textContent = integ.ntfyTopic;
+  document.getElementById("ntfyBackupLabel").textContent = ntfyBackupTopic();
+}
+
+function toggleNtfy() {
+  integ.ntfyEnabled = document.getElementById("ntfyEnabled").checked;
+  saveIntegrations();
+  showToast(integ.ntfyEnabled
+    ? "Probar alerta enviará notificaciones reales al celular."
+    : "Probar alerta queda en modo simulado.");
+}
+
+async function copyNtfyTopic(quien) {
+  const topic = quien === "respaldo" ? ntfyBackupTopic() : integ.ntfyTopic;
+  try {
+    await navigator.clipboard.writeText(topic);
+    showToast("Tema copiado.");
+  } catch (e) {
+    showToast(`Tema: ${topic}`, 5000);
+  }
+}
+
+function newNtfyTopic() {
+  integ.ntfyTopic = "lexia-" + randomId(10);
+  saveIntegrations();
+  syncNtfyUI();
+  showToast("Temas nuevos generados. Vuelve a suscribirte en los celulares.");
+}
+
+async function testNtfy() {
+  const btn = document.getElementById("btnTestNtfy");
+  btn.disabled = true;
+  try {
+    await ntfyPublish({
+      topic: integ.ntfyTopic,
+      title: "Lexia · Prueba",
+      message: "Si ves esto, las alertas de Lexia llegan a este celular.",
+      priority: 4,
+      tags: ["white_check_mark"],
+    });
+    await ntfyPublish({
+      topic: ntfyBackupTopic(),
+      title: "Lexia · Prueba del contacto de respaldo",
+      message: "Este celular recibirá los avisos si la abogada no confirma una audiencia.",
+      priority: 4,
+      tags: ["white_check_mark"],
+    });
+    showToast("Notificaciones de prueba enviadas a ambos temas.");
+  } catch (e) {
+    showToast(`No se pudo enviar: ${e.message}`, 6000);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // ==================== ESCALERA HORIZONTAL (pie de la Agenda) ====================
@@ -1151,10 +1430,10 @@ function alertTime(hhmm) {
   return formatTime12(`${Math.floor(total / 60)}:${total % 60}`);
 }
 
-function showToast(msg) {
+function showToast(msg, ms = 2800) {
   const t = document.getElementById("toast");
   document.getElementById("toastText").textContent = msg;
   t.classList.remove("hidden");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+  window._toastTimer = setTimeout(() => t.classList.add("hidden"), ms);
 }
