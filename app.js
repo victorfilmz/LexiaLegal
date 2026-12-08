@@ -283,7 +283,7 @@ function renderUpcoming() {
   const upcoming = upcomingHearings();
 
   document.getElementById("kpiUpcoming").textContent = upcoming.length;
-  document.getElementById("kpiLeadTime").textContent = `${state.leadTimeHours} h`;
+  document.getElementById("kpiLeadTime").textContent = leadText();
 
   if (upcoming.length === 0) {
     next.innerHTML = `
@@ -317,7 +317,7 @@ function renderUpcoming() {
         </div>
       </div>
       <div class="px-5 py-3 border-t border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
-        <p class="text-ink-2">Te llamaremos a las <span class="num font-semibold">${alertTime(n.hora)}</span> para confirmar.</p>
+        <p class="text-ink-2">${callMomentHtml(n, "Te llamaremos", "font-semibold")} para confirmar.</p>
         <button onclick="openPostponeEditor('${n.id}')" class="font-semibold text-wine-700 hover:underline underline-offset-2">Aplazar audiencia</button>
       </div>
     </div>`;
@@ -344,7 +344,7 @@ function renderUpcoming() {
               <p class="text-[15px] font-medium leading-snug">${esc(h.juzgado)}</p>
               <p class="text-[13px] text-muted mt-0.5">${esc(h.cliente)} c/ ${esc(h.contraparte)}</p>
               <p class="text-[13px] text-muted mt-1.5">
-                Llamada a las <span class="num text-ink-2">${alertTime(h.hora)}</span>
+                ${callMomentHtml(h, "Llamada", "text-ink-2")}
                 <span class="mx-1.5 text-line">|</span>
                 ${h.calendarSynced && h.gcalLink
                   ? `<a href="${esc(h.gcalLink)}" target="_blank" rel="noopener" title="Ver el evento en Google Calendar" class="text-moss-600 hover:underline underline-offset-2">En Google Calendar</a>`
@@ -363,7 +363,7 @@ function renderUpcoming() {
 
 // ==================== ESCALERA DE ALERTA ====================
 const LADDER = [
-  { when: () => `${state.leadTimeHours} h antes`, title: "Llamada", desc: "Lee hora, juzgado y cliente. Se confirma con la tecla 1.", tone: "#6B2133" },
+  { when: () => leadAntes(), title: "Llamada", desc: "Lee hora, juzgado y cliente. Se confirma con la tecla 1.", tone: "#6B2133" },
   { when: () => "+5 min", title: "Segundo intento", desc: "Si no contesta o cuelga sin confirmar, vuelve a llamar.", tone: "#6B2133" },
   { when: () => "Luego", title: "SMS con enlace", desc: "Envía los datos de la audiencia y un enlace para confirmar.", tone: "#6B2133" },
   { when: () => "+15 min", title: "Contacto de respaldo", desc: "Llama y escribe a la persona de confianza elegida.", tone: "#B7791F" },
@@ -382,7 +382,7 @@ function renderLadder(containerId, { active = -1, done = [] } = {}) {
       ? `<span class="relative z-10 w-3 h-3 mt-1 rounded-full bg-moss-500"></span>`
       : `<span class="relative z-10 w-3 h-3 mt-1 rounded-full ${isActive ? "outline outline-2 outline-offset-2 outline-wine-700" : ""}" style="background:${s.tone}"></span>`;
     return `
-      <li class="grid grid-cols-[60px_12px_minmax(0,1fr)] gap-x-3 ${dim ? "opacity-40" : ""}">
+      <li class="grid grid-cols-[76px_12px_minmax(0,1fr)] gap-x-3 ${dim ? "opacity-40" : ""}">
         <p class="num text-[13px] text-right pt-0.5 ${isActive ? "text-wine-700 font-semibold" : "text-muted"}">${s.when()}</p>
         <div class="relative flex justify-center">
           ${marker}
@@ -794,7 +794,7 @@ function confirmHearing(e) {
       Object.assign(h, { fecha, hora, juzgado, cliente, contraparte });
       h.calendarSynced = false;
       delete h.alertaLanzada; // con la nueva fecha se vuelve a alertar
-      h.alertDetail = `Reprogramada ${state.leadTimeHours} h antes por aplazamiento`;
+      h.alertDetail = `Reprogramada ${leadAntes()} por aplazamiento`;
     }
   } else {
     h = {
@@ -803,7 +803,7 @@ function confirmHearing(e) {
       origen: currentOrigin,
       calendarSynced: false,
       alertStatus: "pendiente",
-      alertDetail: `Programada ${state.leadTimeHours} h antes`
+      alertDetail: `Programada ${leadAntes()}`
     };
     state.hearings.unshift(h);
   }
@@ -1097,7 +1097,7 @@ function callScript(h, second = false) {
     second
       ? { t: "Hola de nuevo. Le volvemos a llamar de Lexia Legal.", pitch: 1.12, rate: 1.02 }
       : { t: "¡Hola! Le llamamos de Lexia Legal.", pitch: 1.15, rate: 1.02 },
-    { t: `Le recordamos que hoy tiene una audiencia, ${spokenTime(h.hora)},`, pitch: 1.04, rate: 0.97 },
+    { t: `Le recordamos que ${hearingDayFromCall(h)} tiene una audiencia, ${spokenTime(h.hora)},`, pitch: 1.04, rate: 0.97 },
     { t: `en ${spokenText(h.juzgado)}.`, pitch: 0.98, rate: 0.94 },
     { t: `Su cliente es ${spokenText(h.cliente)}.`, pitch: 1.03, rate: 0.96 },
     { t: "Para confirmar su asistencia, por favor, presione la tecla uno.", pitch: 1.1, rate: 0.95 },
@@ -1216,7 +1216,7 @@ function escRenderCall(second = false) {
     : `<span class="w-10 h-10 mx-auto rounded-full bg-white/10 text-white/80 text-lg flex items-center justify-center">${k}</span>`).join("");
   escRender({
     step: 1,
-    title: second ? "Segundo intento de llamada" : `Llamada a las ${alertTime(h.hora)}`,
+    title: second ? "Segundo intento de llamada" : `Llamada ${alertMoment(h).texto}`,
     caption: second ? "No contestó o colgó sin confirmar: Lexia vuelve a llamar." : "Al contestar, Lexia lee los datos y pide confirmar con la tecla 1.",
     device: phone(`
       <div class="flex-1 flex flex-col items-center px-4 pt-3 pb-4 text-center">
@@ -1224,7 +1224,7 @@ function escRenderCall(second = false) {
         ${LOGO("h-7 w-auto text-white mt-1")}
         <p class="text-[12px] text-white/70">Alerta de audiencia</p>
         <div class="w-full mt-3 rounded-lg bg-white/[.06] border border-white/10 px-3 py-2.5 text-left text-[12px] leading-snug">
-          <p class="font-semibold">Hoy a las ${formatTime12(h.hora)}</p>
+          <p class="font-semibold">${capitalize(hearingDayFromCall(h))} a las ${formatTime12(h.hora)}</p>
           <p class="text-white/75">${esc(h.juzgado)}</p>
           <p class="text-white/75">Cliente: ${esc(h.cliente)}</p>
         </div>
@@ -1396,11 +1396,12 @@ function addToGoogleCalendar(id) {
 function updateLeadTime() {
   state.leadTimeHours = parseInt(document.getElementById("leadTimeSelect").value, 10);
   state.hearings.forEach(h => {
-    if (h.alertStatus === "pendiente") h.alertDetail = `Programada ${state.leadTimeHours} h antes`;
+    if (h.alertStatus === "pendiente") h.alertDetail = `Programada ${leadAntes()}`;
   });
   saveState();
   renderAll();
-  showToast(`Las llamadas pendientes ahora son ${state.leadTimeHours} h antes.`);
+  showToast(`Las llamadas pendientes ahora son ${leadAntes()}.`);
+  setTimeout(checkDueAlerts, 2500); // las que ya entraron en la nueva anticipación
 }
 
 function saveBackupContact() {
@@ -1541,7 +1542,7 @@ async function testNtfy() {
 
 // ==================== ESCALERA HORIZONTAL (pie de la Agenda) ====================
 function renderLadderStrip() {
-  document.querySelectorAll(".leadLabel").forEach(s => (s.textContent = `${state.leadTimeHours} h antes`));
+  document.querySelectorAll(".leadLabel").forEach(s => (s.textContent = leadAntes()));
   const el = document.getElementById("ladderAgenda");
   if (!el) return;
   el.innerHTML = LADDER.map((s, i) => `
@@ -1788,6 +1789,45 @@ function formatTime12(hhmm) {
 }
 
 // Hora de la llamada según la anticipación configurada
+// Anticipación en texto: "2 h", "1 día", "3 días"
+function leadText(hours = state.leadTimeHours) {
+  if (hours < 24) return `${hours} h`;
+  const d = Math.round(hours / 24);
+  return d === 1 ? "1 día" : `${d} días`;
+}
+function leadAntes() {
+  return `${leadText()} antes`;
+}
+// Momento de la llamada: { dia: "mañana" | "el lunes 14 de diciembre" | "", hora, texto }
+// (dia queda vacío cuando la llamada es el mismo día de la audiencia)
+function alertMoment(h) {
+  const d = new Date(hearingDate(h).getTime() - state.leadTimeHours * 3600 * 1000);
+  // Si ese momento ya pasó, la alerta sale enseguida (ver checkDueAlerts)
+  if (d.getTime() <= Date.now() && hearingDate(h).getTime() > Date.now()) {
+    return { dia: "", hora: "", texto: "ahora", ahora: true };
+  }
+  const iso = toISO(d);
+  const hora = formatTime12(`${d.getHours()}:${d.getMinutes()}`);
+  let dia = "";
+  if (iso !== h.fecha) {
+    const rel = relativeDay(iso);
+    dia = rel === "Hoy" ? "hoy" : rel === "Mañana" ? "mañana" : `el ${formatDateLong(iso).toLowerCase()}`;
+  }
+  return { dia, hora, texto: `${dia ? `${dia} ` : ""}a las ${hora}` };
+}
+function callMomentHtml(h, prefijo, cls) {
+  const m = alertMoment(h);
+  if (m.ahora) return `${prefijo} <span class="${cls}">ahora</span>`;
+  return `${prefijo} ${m.dia ? `${m.dia} ` : ""}a las <span class="num ${cls}">${m.hora}</span>`;
+}
+// Día de la audiencia visto desde el momento de la llamada: "hoy", "mañana" o la fecha
+function hearingDayFromCall(h) {
+  const llamada = new Date(hearingDate(h).getTime() - state.leadTimeHours * 3600 * 1000);
+  const dias = Math.round((parseISODate(h.fecha) - parseISODate(toISO(llamada))) / 86400000);
+  if (dias <= 0) return "hoy";
+  if (dias === 1) return "mañana";
+  return `el ${formatDateLong(h.fecha).toLowerCase()}`;
+}
 function alertTime(hhmm) {
   if (!hhmm) return "";
   const [h, m] = hhmm.split(":").map(Number);

@@ -160,7 +160,7 @@ function gcalEventBody(h) {
   return {
     summary: `${st ? st.prefijo : ""}Audiencia: ${h.cliente}${h.contraparte ? ` c/ ${h.contraparte}` : ""}`,
     location: h.juzgado,
-    description: `Registrada en Lexia (${h.id}). Alerta de confirmación ${state.leadTimeHours} h antes.${st ? `
+    description: `Registrada en Lexia (${h.id}). Alerta de confirmación ${leadAntes()}.${st ? `
 ${st.nota}` : ""}`,
     start: { dateTime: gcalLocal(h.fecha, h.hora), timeZone: GCAL_TZ },
     end: { dateTime: gcalLocal(h.fecha, h.hora, 60), timeZone: GCAL_TZ },

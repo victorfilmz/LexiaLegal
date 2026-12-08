@@ -129,7 +129,7 @@ function ntfyRegisteredMessage(h, postponed = false) {
 ${h.juzgado}
 Cliente: ${h.cliente}${h.contraparte ? ` c/ ${h.contraparte}` : ""}
 
-Te llamaremos ${state.leadTimeHours} h antes, a las ${alertTime(h.hora)}, para que confirmes tu asistencia.`,
+${alertMoment(h).ahora ? `Faltan menos de ${leadText()}: te llamaremos ahora` : `Te llamaremos ${leadAntes()}, ${alertMoment(h).texto},`} para que confirmes tu asistencia.`,
     priority: 3,
   };
 }
@@ -181,7 +181,7 @@ function googleCalendarUrl(h) {
     dates: `${fmt(start)}/${fmt(end)}`,
     ctz: "America/Santo_Domingo",
     location: h.juzgado,
-    details: `Registrada en Lexia (${h.id}). Alerta de confirmación ${state.leadTimeHours} h antes.`,
+    details: `Registrada en Lexia (${h.id}). Alerta de confirmación ${leadAntes()}.`,
   });
   return `https://calendar.google.com/calendar/render?${q}`;
 }
