@@ -353,8 +353,9 @@ function renderUpcoming() {
                   : `<button onclick="addToGoogleCalendar('${h.id}')" class="font-medium text-ochre-600 hover:underline underline-offset-2">Agregar a Google Calendar</button>`}
               </p>
             </div>
-            <div class="col-start-2 sm:col-start-auto sm:pt-px">
+            <div class="col-start-2 sm:col-start-auto sm:pt-px flex sm:flex-col sm:items-end gap-x-4 gap-y-1.5">
               <button onclick="openPostponeEditor('${h.id}')" class="text-[13px] font-semibold text-wine-700 hover:underline underline-offset-2">Aplazar</button>
+              <button onclick="confirmFromAgenda('${h.id}')" class="text-[13px] font-semibold text-moss-600 hover:underline underline-offset-2">Confirmar</button>
             </div>
           </div>`).join("")}
       </div>
@@ -992,6 +993,24 @@ const CONFIRM_DETAIL = {
 };
 
 // Confirmación: local (botones de la pantalla) o remota (desde el celular)
+// Confirmar la asistencia directamente desde la agenda (sin esperar la llamada)
+function confirmFromAgenda(id) {
+  const h = state.hearings.find(x => x.id === id);
+  if (!h || h.alertStatus !== "pendiente") return;
+  h.alertStatus = "confirmada";
+  h.alertDetail = "Confirmó desde la agenda";
+  saveState();
+  renderAll();
+  const msg = "Audiencia confirmada. Ya no se hará la llamada; la verás en el historial.";
+  showToast(msg, 4500);
+  // Es un clic: si el permiso de Google venció, se puede renovar
+  if (gcalLinked()) {
+    gcalSaveHearing(h)
+      .then(() => { saveState(); renderAll(); showToast(`${msg} Se marcó en Google Calendar.`, 4500); })
+      .catch(e => console.warn("No se actualizó Google Calendar:", e.message));
+  }
+}
+
 function escConfirm(canal, remoto = false) {
   const h = escTarget();
   if (h && h.alertStatus === "pendiente") {
