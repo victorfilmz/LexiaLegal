@@ -304,9 +304,9 @@ function renderUpcoming() {
   const d = parseISODate(n.fecha);
   next.innerHTML = `
     <div class="border border-line rounded-md overflow-hidden">
-      <div class="flex items-center justify-between px-5 h-10 bg-hush border-b border-line text-[13px]">
-        <span class="font-semibold text-wine-700">Próxima audiencia más cercana</span>
-        <span class="text-muted">${relativeDay(n.fecha)}</span>
+      <div class="flex items-center justify-between px-5 h-10 bg-wine-700 text-[13px]">
+        <span class="font-semibold text-white">Próxima audiencia más cercana</span>
+        <span class="text-white/75">${relativeDay(n.fecha)}</span>
       </div>
       <div class="p-5 sm:p-6 grid grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-7">
         <div class="text-center w-16 sm:w-20">
