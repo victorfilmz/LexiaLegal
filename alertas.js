@@ -181,7 +181,7 @@ function googleCalendarUrl(h) {
     dates: `${fmt(start)}/${fmt(end)}`,
     ctz: "America/Santo_Domingo",
     location: h.juzgado,
-    details: `Registrada en Lexia. Alerta de confirmación ${state.leadTimeHours} h antes.`,
+    details: `Registrada en Lexia (${h.id}). Alerta de confirmación ${state.leadTimeHours} h antes.`,
   });
   return `https://calendar.google.com/calendar/render?${q}`;
 }

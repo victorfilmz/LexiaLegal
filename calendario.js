@@ -148,23 +148,48 @@ function gcalLocal(fecha, hora, sumarMin = 0) {
   return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}T${p(dt.getHours())}:${p(dt.getMinutes())}:00`;
 }
 
+// Cómo se ve el evento según el resultado de la alerta (colorId: 10 verde, 11 rojo)
+const GCAL_STATUS = {
+  confirmada: { prefijo: "Confirmada · ", colorId: "10", nota: "Asistencia confirmada en Lexia." },
+  escalada: { prefijo: "Sin confirmar · ", colorId: "11", nota: "No confirmó la alerta; se avisó al contacto de respaldo." },
+  fallida: { prefijo: "Sin confirmar · ", colorId: "11", nota: "No confirmó la alerta." },
+};
+
 function gcalEventBody(h) {
+  const st = GCAL_STATUS[h.alertStatus];
   return {
-    summary: `Audiencia: ${h.cliente}${h.contraparte ? ` c/ ${h.contraparte}` : ""}`,
+    summary: `${st ? st.prefijo : ""}Audiencia: ${h.cliente}${h.contraparte ? ` c/ ${h.contraparte}` : ""}`,
     location: h.juzgado,
-    description: `Registrada en Lexia (${h.id}). Alerta de confirmación ${state.leadTimeHours} h antes.`,
+    description: `Registrada en Lexia (${h.id}). Alerta de confirmación ${state.leadTimeHours} h antes.${st ? `
+${st.nota}` : ""}`,
     start: { dateTime: gcalLocal(h.fecha, h.hora), timeZone: GCAL_TZ },
     end: { dateTime: gcalLocal(h.fecha, h.hora, 60), timeZone: GCAL_TZ },
     reminders: { useDefault: false, overrides: [{ method: "popup", minutes: state.leadTimeHours * 60 }] },
+    ...(st ? { colorId: st.colorId } : {}),
+    extendedProperties: { private: { lexiaId: h.id } },
   };
+}
+
+// Busca en Calendar el evento de una audiencia cuando Lexia no guardó su id
+// (se agregó en otra sesión o se restablecieron los datos de la demo).
+async function gcalFindEvent(h) {
+  const base = "/calendars/primary/events?singleEvents=true&maxResults=10&showDeleted=false";
+  const porId = await gcalApi("GET", `${base}&privateExtendedProperty=${encodeURIComponent(`lexiaId=${h.id}`)}`);
+  if (porId.items?.length) return porId.items[0];
+  const porTexto = await gcalApi("GET", `${base}&q=${encodeURIComponent(h.id)}`);
+  return (porTexto.items || []).find(ev => (ev.description || "").includes(`(${h.id})`)) || null;
 }
 
 // Crea el evento o, si ya existe (aplazamiento), lo mueve.
 // Llamar desde un clic: si el permiso venció, se renueva con la ventana de Google.
-async function gcalSaveHearing(h) {
+async function gcalSaveHearing(h, { buscar = true } = {}) {
   await gcalGetToken();
   const body = gcalEventBody(h);
   let ev = null;
+  if (!h.gcalEventId && buscar) {
+    const found = await gcalFindEvent(h).catch(() => null);
+    if (found) h.gcalEventId = found.id;
+  }
   if (h.gcalEventId) {
     try {
       ev = await gcalApi("PATCH", `/calendars/primary/events/${encodeURIComponent(h.gcalEventId)}`, body);
@@ -172,7 +197,10 @@ async function gcalSaveHearing(h) {
       if (e.status !== 404 && e.status !== 410) throw e; // borrado en Calendar: se crea de nuevo
     }
   }
-  if (!ev) ev = await gcalApi("POST", "/calendars/primary/events", body);
+  h.gcalEventExistia = Boolean(ev);
+  if (!ev) {
+    ev = await gcalApi("POST", "/calendars/primary/events", body);
+  }
   h.gcalEventId = ev.id;
   h.gcalLink = ev.htmlLink || "";
   h.calendarSynced = true;
@@ -181,7 +209,7 @@ async function gcalSaveHearing(h) {
 
 // Punto de entrada para confirmar, aplazar o "Agregar a Google Calendar".
 // Devuelve el texto para el aviso en pantalla.
-async function syncHearingToCalendar(h, { postponed = false } = {}) {
+async function syncHearingToCalendar(h, { postponed = false, nuevo = false } = {}) {
   if (!gcalLinked()) {
     if (openInGoogleCalendar(h)) {
       h.calendarSynced = true;
@@ -192,11 +220,29 @@ async function syncHearingToCalendar(h, { postponed = false } = {}) {
     return "Toca \"Agregar a Google Calendar\" en la agenda.";
   }
   try {
-    const moved = Boolean(h.gcalEventId) && postponed;
-    await gcalSaveHearing(h);
-    return moved ? "El evento se movió en Google Calendar." : "Se creó el evento en Google Calendar.";
+    const teniaId = Boolean(h.gcalEventId);
+    await gcalSaveHearing(h, { buscar: !nuevo });
+    const existia = teniaId || h.gcalEventExistia;
+    if (postponed) return existia ? "El evento se movió en Google Calendar." : "Se creó el evento en Google Calendar con la nueva fecha.";
+    return existia ? "El evento se actualizó en Google Calendar." : "Se creó el evento en Google Calendar.";
   } catch (e) {
     h.calendarSynced = false;
     return `No se guardó en Google Calendar: ${e.message}`;
+  }
+}
+
+// Marca en Calendar el resultado de la alerta (confirmada o sin confirmar).
+// Puede ocurrir sin un clic (confirmación desde el celular), así que solo se
+// usa un permiso vigente; si venció, el estado se guarda en la próxima sincronización.
+async function gcalUpdateStatus(h) {
+  if (!h || !gcalLinked() || !gcalTokenValid()) return false;
+  try {
+    await gcalSaveHearing(h);
+    saveState();
+    renderAll();
+    return true;
+  } catch (e) {
+    console.warn("No se actualizó el estado en Google Calendar:", e.message);
+    return false;
   }
 }

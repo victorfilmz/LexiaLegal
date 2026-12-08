@@ -41,6 +41,18 @@ const defaultState = {
       alertDetail: "Programada 2 h antes"
     },
     {
+      id: "AUD-104",
+      fecha: "2026-12-14",
+      hora: "14:30",
+      juzgado: "Tercera Sala Penal del Distrito Nacional",
+      cliente: "Pedro Gómez",
+      contraparte: "Seguros Universal",
+      origen: "voz",
+      calendarSynced: false,
+      alertStatus: "pendiente",
+      alertDetail: "Programada 2 h antes"
+    },
+    {
       id: "AUD-099",
       fecha: "2026-11-28",
       hora: "09:00",
@@ -103,9 +115,26 @@ const ICON = {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return addMissingSeeds(JSON.parse(raw));
   } catch (e) {}
   return JSON.parse(JSON.stringify(defaultState));
+}
+
+// Audiencias de ejemplo agregadas después: se suman una sola vez a los datos
+// guardados, sin borrar lo que la abogada ya registró.
+// (función declarada: se usa antes de esta línea, al cargar el estado)
+function addMissingSeeds(st) {
+  if (!Array.isArray(st.hearings)) return st;
+  st.seedsAdded = st.seedsAdded || [];
+  ["AUD-104"].forEach(id => {
+    if (st.seedsAdded.includes(id)) return;
+    st.seedsAdded.push(id);
+    const seed = defaultState.hearings.find(h => h.id === id);
+    const yaEsta = st.hearings.some(h => h.id === id ||
+      (h.fecha === seed.fecha && h.hora === seed.hora && h.cliente === seed.cliente));
+    if (!yaEsta) st.hearings.push(JSON.parse(JSON.stringify(seed)));
+  });
+  return st;
 }
 
 function saveState() {
@@ -790,7 +819,7 @@ function confirmHearing(e) {
   // Google Calendar: con la cuenta vinculada se crea o se mueve el evento por la API;
   // sin vincular, se abre el evento ya lleno. Se llama dentro del clic de "Confirmar".
   if (gcalLinked()) showToast(`${baseMsg} Guardando en Google Calendar…`, 8000);
-  syncHearingToCalendar(h, { postponed }).then(calMsg => {
+  syncHearingToCalendar(h, { postponed, nuevo: !postponed }).then(calMsg => {
     saveState();
     renderAll();
     showToast(`${baseMsg} ${calMsg}`, 4500);
@@ -976,7 +1005,9 @@ function escConfirm(canal, remoto = false) {
   escStop();
   if (enLlamada) speakCall(["Gracias. Su asistencia quedó confirmada."]);
   document.getElementById("escalationModal").classList.add("hidden");
-  showToast(remoto ? "Audiencia confirmada desde el celular." : "Audiencia confirmada.", remoto ? 4500 : 2800);
+  const msg = remoto ? "Audiencia confirmada desde el celular." : "Audiencia confirmada.";
+  showToast(msg, remoto ? 4500 : 2800);
+  gcalUpdateStatus(h).then(ok => { if (ok) showToast(`${msg} Se marcó en Google Calendar.`, 4500); });
 }
 
 // ---- Teléfono ----
@@ -1171,6 +1202,7 @@ function escRenderBackup() {
 
   if (h && h.alertStatus === "pendiente") {
     h.alertStatus = hasBackup ? "escalada" : "fallida";
+    gcalUpdateStatus(h);
     h.alertDetail = hasBackup
       ? `Sin confirmar 15 min después del SMS; se avisó a ${backupName}${escRun && escRun.real ? " por ntfy" : ""}`
       : "Sin confirmar y sin contacto de respaldo registrado";
