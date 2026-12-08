@@ -417,11 +417,35 @@
             <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
               <div>
                 <h3 class="text-sm font-semibold">Google Calendar</h3>
-                <p class="text-[13px] text-muted mt-1">Al confirmar una audiencia, Lexia abre Google Calendar con el evento ya lleno para guardarlo.</p>
+                <p class="text-[13px] text-muted mt-1">Vincula tu cuenta de Google para que cada audiencia confirmada se cree en tu calendario y se mueva sola si se aplaza.</p>
               </div>
-              <div class="flex items-center justify-between gap-3">
-                <p id="calAccountLabel" class="text-sm"></p>
-                <button id="btnToggleCal" onclick="toggleCalendar()"></button>
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <svg class="w-7 h-7 shrink-0" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="4" fill="#fff" stroke="#4285F4" stroke-width="3"/><rect x="6" y="9" width="36" height="9" rx="3" fill="#4285F4"/><text x="24" y="36" text-anchor="middle" font-size="15" font-weight="700" fill="#4285F4" font-family="Arial, sans-serif">31</text></svg>
+                    <p id="calAccountLabel" class="text-sm min-w-0"></p>
+                  </div>
+                  <div class="flex gap-2 shrink-0">
+                    <button id="btnLinkCal" onclick="linkGoogleCalendar()" class="btn btn-primary !h-9 !text-[13px]">Vincular con Google</button>
+                    <button id="btnUnlinkCal" onclick="unlinkGoogleCalendar()" class="btn btn-line !h-9 !text-[13px]">Desvincular</button>
+                  </div>
+                </div>
+                <details id="gcalSetup" class="text-[13px]">
+                  <summary class="cursor-pointer font-medium text-ink-2">Configurar el ID de cliente de Google</summary>
+                  <div class="mt-3 space-y-3 md:max-w-md">
+                    <ol class="text-ink-2 space-y-1 list-decimal pl-5 leading-relaxed">
+                      <li>En <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" class="text-wine-700 underline underline-offset-2">Google Cloud Console</a> crea un proyecto y activa la <span class="font-medium">Google Calendar API</span>.</li>
+                      <li>En la pantalla de consentimiento de OAuth elige <span class="font-medium">Externo</span>, deja la app en <span class="font-medium">Prueba</span> y agrega como usuarios de prueba los correos que vincularán su calendario.</li>
+                      <li>Crea un <span class="font-medium">ID de cliente de OAuth</span> de tipo <span class="font-medium">Aplicación web</span> y agrega como origen autorizado <code id="gcalOrigin" class="num bg-hush border border-line rounded px-1"></code>.</li>
+                      <li>Pega aquí el ID de cliente. No es secreto y no tiene costo.</li>
+                    </ol>
+                    <div>
+                      <label for="gcalClientId" class="label">ID de cliente</label>
+                      <input id="gcalClientId" type="text" spellcheck="false" placeholder="123456789-abc.apps.googleusercontent.com" class="field num" />
+                    </div>
+                    <button onclick="saveGcalClientId()" class="btn btn-primary !h-9 !text-[13px]">Guardar ID de cliente</button>
+                  </div>
+                </details>
               </div>
             </div>
 
@@ -688,8 +712,10 @@
     <span id="toastText"></span>
   </div>
 
-  <script src="interprete.js?v=3.0.0"></script>
-  <script src="alertas.js?v=3.0.0"></script>
-  <script src="app.js?v=3.0.0"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="interprete.js?v=3.1.0"></script>
+  <script src="alertas.js?v=3.1.0"></script>
+  <script src="calendario.js?v=3.1.0"></script>
+  <script src="app.js?v=3.1.0"></script>
 </body>
 </html>

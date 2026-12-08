@@ -20,6 +20,10 @@ function loadIntegrations() {
     ntfyEnabled: false,
     ntfyServer: "https://ntfy.sh",
     ntfyTopic: "lexia-" + randomId(10),
+    gcalClientId: "",
+    gcalEmail: "",
+    gcalToken: "",
+    gcalTokenExp: 0,
     ...saved,
   };
 }

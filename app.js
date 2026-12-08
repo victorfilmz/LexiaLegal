@@ -10,7 +10,6 @@ const defaultState = {
   authenticated: false,
   failedLogins: 0,
   lockedUntil: null,
-  calendarLinked: true,
   leadTimeHours: 2,
   backupContact: {
     name: "Lic. Roberto Díaz (Socio)",
@@ -349,7 +348,9 @@ function renderUpcoming() {
               <p class="text-[13px] text-muted mt-1.5">
                 Llamada a las <span class="num text-ink-2">${alertTime(h.hora)}</span>
                 <span class="mx-1.5 text-line">|</span>
-                ${h.calendarSynced
+                ${h.calendarSynced && h.gcalLink
+                  ? `<a href="${esc(h.gcalLink)}" target="_blank" rel="noopener" title="Ver el evento en Google Calendar" class="text-moss-600 hover:underline underline-offset-2">En Google Calendar</a>`
+                  : h.calendarSynced
                   ? `<button onclick="addToGoogleCalendar('${h.id}')" title="Abrir de nuevo en Google Calendar" class="text-moss-600 hover:underline underline-offset-2">En Google Calendar</button>`
                   : `<button onclick="addToGoogleCalendar('${h.id}')" class="font-medium text-ochre-600 hover:underline underline-offset-2">Agregar a Google Calendar</button>`}
               </p>
@@ -681,22 +682,22 @@ function confirmHearing(e) {
     state.hearings.unshift(h);
   }
 
-  // Google Calendar: se abre el evento ya lleno (el envío del formulario es un gesto del usuario)
-  let calMsg = "";
-  if (h && state.calendarLinked) {
-    if (openInGoogleCalendar(h)) {
-      h.calendarSynced = true;
-      calMsg = postponed ? " Se abrió Google Calendar con la nueva fecha; borra el evento anterior." : " Se abrió Google Calendar para guardarla.";
-    } else {
-      calMsg = " Toca \"Agregar a Google Calendar\" en la agenda.";
-    }
-  }
-  showToast((postponed ? "Audiencia aplazada. La llamada se reprogramó." : "Audiencia confirmada.") + calMsg, calMsg ? 4500 : 2800);
-
+  const baseMsg = postponed ? "Audiencia aplazada. La llamada se reprogramó." : "Audiencia confirmada.";
   saveState();
   closeReviewModal();
   renderAll();
+  if (!h) return;
+
+  // Google Calendar: con la cuenta vinculada se crea o se mueve el evento por la API;
+  // sin vincular, se abre el evento ya lleno. Se llama dentro del clic de "Confirmar".
+  if (gcalLinked()) showToast(`${baseMsg} Guardando en Google Calendar…`, 8000);
+  syncHearingToCalendar(h, { postponed }).then(calMsg => {
+    saveState();
+    renderAll();
+    showToast(`${baseMsg} ${calMsg}`, 4500);
+  });
 }
+
 
 // ==================== EP-03: PROBAR ALERTA (DEMO) ====================
 // Solo para presentaciones: muestra en un teléfono lo que recibe la abogada.
@@ -1020,20 +1021,24 @@ function renderMetrics() {
 // ==================== AJUSTES (EP-02, EP-03) ====================
 function syncConfigUI() {
   const calLabel = document.getElementById("calAccountLabel");
-  const btnCal = document.getElementById("btnToggleCal");
+  const btnCal = document.getElementById("btnLinkCal");
   const desk = document.getElementById("calStatusDesk");
 
-  if (state.calendarLinked) {
-    calLabel.innerHTML = `<span class="text-moss-600 font-medium">Activado.</span> <span class="text-muted">Se abre al confirmar cada audiencia.</span>`;
-    btnCal.textContent = "Desactivar";
-    btnCal.className = "btn btn-line !h-8 !text-[13px] shrink-0";
-    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Google Calendar activado</span>`;
-  } else {
-    calLabel.innerHTML = `<span class="text-ochre-600 font-medium">Desactivado.</span> <span class="text-muted">Agrega cada audiencia desde la agenda.</span>`;
-    btnCal.textContent = "Activar";
-    btnCal.className = "btn btn-primary !h-8 !text-[13px] shrink-0";
-    desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar desactivado</span>`;
-  }
+  const linked = gcalLinked();
+  calLabel.innerHTML = linked
+    ? `<span class="text-moss-600 font-medium">Vinculado</span> <span class="text-muted break-all">${esc(integ.gcalEmail)}</span>`
+    : integ.gcalClientId
+      ? `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Al confirmar se abre Calendar para guardar el evento a mano.</span>`
+      : `<span class="text-ochre-600 font-medium">Sin vincular.</span> <span class="text-muted">Primero configura el ID de cliente.</span>`;
+  btnCal.classList.toggle("hidden", linked);
+  btnCal.disabled = !integ.gcalClientId;
+  document.getElementById("btnUnlinkCal").classList.toggle("hidden", !linked);
+  document.getElementById("gcalClientId").value = integ.gcalClientId;
+  document.getElementById("gcalOrigin").textContent = location.origin;
+  if (!integ.gcalClientId) document.getElementById("gcalSetup").open = true;
+  desk.innerHTML = linked
+    ? `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Google Calendar vinculado</span>`
+    : `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular</span>`;
 
   document.getElementById("leadTimeSelect").value = String(state.leadTimeHours);
   syncGeminiUI();
@@ -1041,25 +1046,17 @@ function syncConfigUI() {
   document.getElementById("noBackupBanner").classList.toggle("hidden", Boolean(state.backupContact && state.backupContact.phone));
 }
 
-function toggleCalendar() {
-  state.calendarLinked = !state.calendarLinked;
-  saveState();
-  syncConfigUI();
-  showToast(state.calendarLinked
-    ? "Al confirmar una audiencia se abrirá Google Calendar."
-    : "Google Calendar desactivado. Puedes agregar cada audiencia desde la agenda.");
-}
-
+// "Agregar a Google Calendar" en la agenda
 function addToGoogleCalendar(id) {
   const h = state.hearings.find(x => x.id === id);
   if (!h) return;
-  if (!openInGoogleCalendar(h)) {
-    showToast("El navegador bloqueó la ventana. Permite las ventanas emergentes.", 4500);
-    return;
-  }
-  h.calendarSynced = true;
-  saveState();
-  renderUpcoming();
+  if (gcalLinked()) showToast("Guardando en Google Calendar…", 8000);
+  syncHearingToCalendar(h).then(msg => {
+    saveState();
+    renderAll();
+    if (!h.calendarSynced && !gcalLinked()) msg = "El navegador bloqueó la ventana. Permite las ventanas emergentes.";
+    showToast(msg, 4500);
+  });
 }
 
 function updateLeadTime() {
@@ -1363,9 +1360,9 @@ function renderCalendar() {
   grid.innerHTML = timeCol + dayCols;
 
   const note = document.getElementById("calSyncNote");
-  note.innerHTML = state.calendarLinked
+  note.innerHTML = gcalLinked()
     ? `<span class="w-2 h-2 rounded-full bg-moss-500"></span><span class="text-ink-2">Sincronizado con Google Calendar</span>`
-    : `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular. Las audiencias solo se ven aquí.</span>`;
+    : `<span class="w-2 h-2 rounded-full bg-ochre-500"></span><span class="text-ink-2">Google Calendar sin vincular. Vincúlalo en Ajustes.</span>`;
 }
 
 // ==================== UTILIDADES ====================
