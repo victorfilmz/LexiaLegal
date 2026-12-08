@@ -43,6 +43,15 @@ function randomId(len) {
 }
 
 let integ = loadIntegrations();
+// El tema de ntfy se genera al azar: se guarda enseguida para que no cambie al recargar
+if (!localStorage.getItem(INTEG_KEY)) saveIntegrations();
+
+// Si la configuración cambia en otra pestaña (por ejemplo en ?tecnico), esta la toma al instante
+window.addEventListener("storage", (e) => {
+  if (e.key !== INTEG_KEY) return;
+  integ = loadIntegrations();
+  if (typeof syncConfigUI === "function") syncConfigUI();
+});
 saveIntegrations(); // fija el tema aleatorio desde la primera visita
 
 // ==================== INTÉRPRETE LOCAL ====================

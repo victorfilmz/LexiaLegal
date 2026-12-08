@@ -1551,7 +1551,15 @@ async function testNtfy() {
       message: "Este celular recibirá los avisos si la abogada no confirma una audiencia.",
       priority: 4,
     });
-    showToast("Notificaciones de prueba enviadas a ambos temas.");
+    // Si la prueba llegó, se activan las alertas reales (antes había que marcar la casilla aparte)
+    if (!integ.ntfyEnabled) {
+      integ.ntfyEnabled = true;
+      saveIntegrations();
+      syncNtfyUI();
+      showToast("Notificaciones de prueba enviadas. Las alertas al celular quedaron activadas.", 5000);
+    } else {
+      showToast("Notificaciones de prueba enviadas a ambos temas.");
+    }
   } catch (e) {
     showToast(`No se pudo enviar: ${e.message}`, 6000, "error");
   } finally {
