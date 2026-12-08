@@ -566,6 +566,17 @@
 
             <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
               <div>
+                <h3 class="text-sm font-semibold">Voz de la llamada</h3>
+                <p class="text-[13px] text-muted mt-1">Voz del navegador que lee la llamada al pulsar <span class="font-medium">Escuchar la llamada</span>. Las voces "Natural" de Microsoft Edge son las más realistas; en Chrome, las de Google.</p>
+              </div>
+              <div class="space-y-3">
+                <select id="voiceSelect" onchange="saveCallVoice()" aria-label="Voz de la llamada" class="field md:max-w-md"></select>
+                <button onclick="testCallVoice()" class="btn btn-line">Probar voz</button>
+              </div>
+            </div>
+
+            <div class="p-5 grid gap-4 md:grid-cols-[240px_1fr]">
+              <div>
                 <h3 class="text-sm font-semibold">Datos de la demo</h3>
                 <p class="text-[13px] text-muted mt-1">Vuelve a cargar las audiencias de ejemplo. No forma parte de la versión final.</p>
               </div>
@@ -701,7 +712,6 @@
           <p id="escSubtitle" class="text-[13px] text-muted mt-0.5"></p>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-        <button id="escVoiceBtn" onclick="toggleCallVoice()" aria-label="Silenciar la voz de la llamada" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center"></button>
         <button onclick="closeEscalationSimulator()" aria-label="Cerrar" class="w-8 h-8 rounded text-muted hover:text-ink hover:bg-hush flex items-center justify-center shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -723,9 +733,9 @@
   </div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="interprete.js?v=3.18.0"></script>
-  <script src="alertas.js?v=3.18.0"></script>
-  <script src="calendario.js?v=3.18.0"></script>
-  <script src="app.js?v=3.18.0"></script>
+  <script src="interprete.js?v=3.19.0"></script>
+  <script src="alertas.js?v=3.19.0"></script>
+  <script src="calendario.js?v=3.19.0"></script>
+  <script src="app.js?v=3.19.0"></script>
 </body>
 </html>

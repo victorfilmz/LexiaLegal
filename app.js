@@ -161,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
   switchTab("agenda");
   if (state.authenticated) showApp();
   syncConfigUI();
+  populateVoiceSelect();
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     closeAccountMenu();
@@ -899,7 +900,7 @@ function openEscalationSimulator(targetId = null, { auto = false } = {}) {
     : escRun.real
     ? `Las alertas llegan de verdad al celular por ntfy. Tiempos acortados para la demo: ${ESC_DEMO_SECONDS.call2} s, ${ESC_DEMO_SECONDS.sms} s y ${ESC_DEMO_SECONDS.backup} s.`
     : "Modo simulado. Activa las alertas al celular en Ajustes para recibirlas de verdad.";
-  syncCallVoiceButton();
+  callAudioUsed = false;
   document.getElementById("escalationModal").classList.remove("hidden");
   escGo("call1");
 }
@@ -929,11 +930,9 @@ function escGo(stage) {
   escRun.stage = stage;
   const h = escTarget();
 
-  if (stage === "call1" || stage === "call2") {
-    escRenderCall(stage === "call2");
-    speakCall(callScript(h, stage === "call2"));
-  } else stopCallVoice();
-  if (stage === "sms") escRenderSMS();
+  stopCallVoice(); // el audio solo suena al pulsar "Escuchar la llamada"
+  if (stage === "call1" || stage === "call2") escRenderCall(stage === "call2");
+  else if (stage === "sms") escRenderSMS();
   else if (stage === "backup") escRenderBackup();
 
   if (!escRun || !escRun.real) return;
@@ -1003,7 +1002,7 @@ function escConfirm(canal, remoto = false) {
   }
   const enLlamada = escRun && (escRun.stage === "call1" || escRun.stage === "call2");
   escStop();
-  if (enLlamada) speakCall(["Gracias. Su asistencia quedó confirmada."]);
+  if (enLlamada && callAudioUsed) speakCall(CALL_THANKS);
   document.getElementById("escalationModal").classList.add("hidden");
   const msg = remoto ? "Audiencia confirmada desde el celular." : "Audiencia confirmada.";
   showToast(msg, remoto ? 4500 : 2800);
@@ -1045,21 +1044,32 @@ function smsScreen(bubbles, stamp = "7:12 a.m.") {
 
 // Bloque común: paso, título, teléfono y acciones
 // ---- Voz de la llamada: síntesis de voz del navegador (gratis, sin servicios) ----
-const CALL_VOICE_KEY = "lexia_voz_llamada_silenciada";
-let callVoiceMuted = localStorage.getItem(CALL_VOICE_KEY) === "1";
+// Solo suena al pulsar "Escuchar la llamada". Se elige la voz más natural
+// disponible: las "Natural" de Microsoft Edge, luego las de Google en Chrome.
+const CALL_VOICE_NAME_KEY = "lexia_voz_llamada";
 let callVoiceSeq = 0;
-if ("speechSynthesis" in window) speechSynthesis.getVoices(); // precarga las voces
+let callPlaying = false;
+let callAudioUsed = false; // se escuchó la llamada en esta alerta
 
-function pickSpanishVoice() {
-  if (!("speechSynthesis" in window)) return null;
-  const voices = speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang));
-  if (!voices.length) return null;
-  const pref = ["es-DO", "es-US", "es-MX", "es-419", "es-CO", "es-ES"];
+function spanishVoices() {
+  if (!("speechSynthesis" in window)) return [];
+  const pref = ["es-DO", "es-US", "es-MX", "es-419", "es-CO", "es-AR", "es-ES"];
   const score = v => {
     const i = pref.indexOf(v.lang.replace("_", "-"));
-    return (i === -1 ? 10 : i) - (/google|natural|online|neural/i.test(v.name) ? 20 : 0);
+    let s = i === -1 ? 10 : i;
+    if (/natural|neural/i.test(v.name)) s -= 100;
+    else if (/online/i.test(v.name)) s -= 80;
+    else if (/google/i.test(v.name)) s -= 60;
+    return s;
   };
-  return voices.slice().sort((a, b) => score(a) - score(b))[0];
+  return speechSynthesis.getVoices()
+    .filter(v => /^es([-_]|$)/i.test(v.lang))
+    .sort((a, b) => score(a) - score(b));
+}
+function pickSpanishVoice() {
+  const voices = spanishVoices();
+  const saved = localStorage.getItem(CALL_VOICE_NAME_KEY);
+  return voices.find(v => v.name === saved) || voices[0] || null;
 }
 function spokenTime(hhmm) {
   const [H, M] = String(hhmm).split(":").map(Number);
@@ -1080,53 +1090,106 @@ function spokenText(str) {
     .replace(/\bc\/\s?/gi, "contra ")
     .replace(/\bvs\.?\s/gi, "contra ");
 }
+// Cada frase lleva su propio tono y velocidad para que no suene plano:
+// saludo más alto y ágil, datos más pausados, pedido final con énfasis.
 function callScript(h, second = false) {
   return [
-    second ? "Este es el segundo intento." : "",
-    "Hola, le llamamos de Lexia Legal.",
-    `Tiene una audiencia hoy ${spokenTime(h.hora)}, en ${spokenText(h.juzgado)}.`,
-    `Cliente: ${spokenText(h.cliente)}.`,
-    "Para confirmar su asistencia, presione 1.",
-  ].filter(Boolean);
+    second
+      ? { t: "Hola de nuevo. Le volvemos a llamar de Lexia Legal.", pitch: 1.12, rate: 1.02 }
+      : { t: "¡Hola! Le llamamos de Lexia Legal.", pitch: 1.15, rate: 1.02 },
+    { t: `Le recordamos que hoy tiene una audiencia, ${spokenTime(h.hora)},`, pitch: 1.04, rate: 0.97 },
+    { t: `en ${spokenText(h.juzgado)}.`, pitch: 0.98, rate: 0.94 },
+    { t: `Su cliente es ${spokenText(h.cliente)}.`, pitch: 1.03, rate: 0.96 },
+    { t: "Para confirmar su asistencia, por favor, presione la tecla uno.", pitch: 1.1, rate: 0.95 },
+  ];
 }
+const CALL_THANKS = [
+  { t: "¡Perfecto!", pitch: 1.2, rate: 1.02 },
+  { t: "Su asistencia quedó confirmada. Que le vaya muy bien en la audiencia.", pitch: 1.08, rate: 0.98 },
+];
+
 function stopCallVoice() {
   callVoiceSeq++;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
+  callPlaying = false;
+  syncPlayButton();
 }
-// Habla frase por frase: Chrome corta los textos largos a mitad.
+// Habla frase por frase (Chrome corta los textos largos a mitad).
 function speakCall(frases) {
   stopCallVoice();
-  if (callVoiceMuted || !("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) {
+    showToast("Este navegador no puede leer la llamada en voz alta.", 4000, "error");
+    return;
+  }
   const seq = callVoiceSeq;
+  callPlaying = true;
+  syncPlayButton();
   setTimeout(() => {
     if (seq !== callVoiceSeq) return;
     const voice = pickSpanishVoice();
-    frases.forEach(t => {
-      const u = new SpeechSynthesisUtterance(t);
+    const natural = voice && /natural|neural|online/i.test(voice.name);
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    frases.forEach((f, i) => {
+      const u = new SpeechSynthesisUtterance(f.t);
       u.lang = voice ? voice.lang : "es-US";
       if (voice) u.voice = voice;
-      u.rate = 0.95;
+      // Las voces naturales ya entonan bien: solo se ajusta un poco el ritmo
+      u.pitch = natural ? 1 + (f.pitch - 1) / 3 : f.pitch;
+      u.rate = f.rate;
+      if (i === frases.length - 1) {
+        u.onend = u.onerror = () => {
+          if (seq !== callVoiceSeq) return;
+          callPlaying = false;
+          syncPlayButton();
+        };
+      }
       speechSynthesis.speak(u);
     });
   }, 80);
 }
-function syncCallVoiceButton() {
-  const b = document.getElementById("escVoiceBtn");
+function syncPlayButton() {
+  const b = document.getElementById("escPlayBtn");
   if (!b) return;
-  const label = callVoiceMuted ? "Activar la voz de la llamada" : "Silenciar la voz de la llamada";
-  b.setAttribute("aria-label", label);
-  b.title = label;
-  b.setAttribute("aria-pressed", callVoiceMuted ? "true" : "false");
-  b.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>${callVoiceMuted
-    ? `<line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`
-    : `<path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`}</svg>`;
+  b.setAttribute("aria-pressed", callPlaying ? "true" : "false");
+  b.innerHTML = callPlaying
+    ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>Detener audio`
+    : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>Escuchar la llamada`;
 }
-function toggleCallVoice() {
-  callVoiceMuted = !callVoiceMuted;
-  localStorage.setItem(CALL_VOICE_KEY, callVoiceMuted ? "1" : "0");
-  syncCallVoiceButton();
-  if (callVoiceMuted) stopCallVoice();
-  else if (escRun && (escRun.stage === "call1" || escRun.stage === "call2")) speakCall(callScript(escTarget(), escRun.stage === "call2"));
+function toggleCallAudio() {
+  if (callPlaying) {
+    stopCallVoice();
+    return;
+  }
+  callAudioUsed = true;
+  speakCall(callScript(escTarget(), escRun?.stage === "call2"));
+}
+
+// Selector de voz (configuración técnica)
+function populateVoiceSelect() {
+  const sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  const voices = spanishVoices();
+  if (!voices.length) {
+    sel.innerHTML = `<option value="">Este navegador no tiene voces en español</option>`;
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  const actual = pickSpanishVoice();
+  sel.innerHTML = voices.map((v, i) =>
+    `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})${i === 0 ? " · recomendada" : ""}</option>`).join("");
+}
+function saveCallVoice() {
+  const name = document.getElementById("voiceSelect").value;
+  if (name) localStorage.setItem(CALL_VOICE_NAME_KEY, name);
+  testCallVoice();
+}
+function testCallVoice() {
+  speakCall([{ t: "¡Hola! Así suena la llamada de Lexia Legal.", pitch: 1.12, rate: 1 }]);
+}
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices(); // precarga las voces
+  speechSynthesis.addEventListener?.("voiceschanged", populateVoiceSelect);
 }
 
 function escRender({ step, total = 3, title, caption = "", device, actions }) {
@@ -1172,9 +1235,11 @@ function escRenderCall(second = false) {
         </button>
       </div>`, { dark: true, clock: alertTime(h.hora).replace(/ [ap]\.m\.$/, "") }),
     actions: `
+      <button id="escPlayBtn" onclick="toggleCallAudio()" class="btn btn-line gap-2"></button>
       <button onclick="escConfirm('${canal}')" class="btn btn-primary">Presiona 1 y confirma</button>
       <button onclick="${hangup}" class="btn btn-line">No contesta</button>`
   });
+  syncPlayButton();
 }
 
 function escRenderSMS() {
