@@ -96,7 +96,6 @@ function ntfyMessageFor(stage, h, runId) {
         title: stage === "call1" ? `Lexia · ${hearingLine(h)}` : `Lexia · Segundo aviso: ${hearingLine(h)}`,
         message: `${datos}\n\nToca "Confirmar" para confirmar tu asistencia.`,
         priority: 5,
-        tags: ["rotating_light"],
         actions: [confirmAction(runId, stage === "call1" ? "llamada" : "llamada2", "Confirmar (tecla 1)")],
       };
     case "sms": {
@@ -106,7 +105,6 @@ function ntfyMessageFor(stage, h, runId) {
         title: "Lexia · No confirmaste la alerta",
         message: `${hearingLine(h)}\n${datos}\n\nAbre el enlace para confirmar. Si no confirmas, avisaremos a tu contacto de respaldo.`,
         priority: 5,
-        tags: ["warning"],
         click: link,
         actions: [{ action: "view", label: "Abrir enlace", url: link, clear: true }, confirmAction(runId, "sms")],
       };
@@ -117,10 +115,28 @@ function ntfyMessageFor(stage, h, runId) {
         title: `Lexia · Aviso para ${state.backupContact ? state.backupContact.name : "el contacto de respaldo"}`,
         message: `La Lcda. Martínez no ha confirmado su audiencia: ${hearingLine(h).replace(/^Audiencia /, "")}, en ${h.juzgado.replace(/\.+$/, "")}.\nPor favor, localícela.`,
         priority: 5,
-        tags: ["sos"],
       };
   }
   return null;
+}
+
+// Aviso informativo al registrar o aplazar una audiencia (no pide confirmación)
+function ntfyRegisteredMessage(h, postponed = false) {
+  return {
+    topic: integ.ntfyTopic,
+    title: postponed ? "Lexia · Audiencia aplazada" : "Lexia · Audiencia registrada",
+    message: `${postponed ? "Nueva fecha: " : ""}${hearingLine(h).replace(/^Audiencia /, postponed ? "" : "Audiencia ")}
+${h.juzgado}
+Cliente: ${h.cliente}${h.contraparte ? ` c/ ${h.contraparte}` : ""}
+
+Te llamaremos ${state.leadTimeHours} h antes, a las ${alertTime(h.hora)}, para que confirmes tu asistencia.`,
+    priority: 3,
+  };
+}
+function notifyHearingSaved(h, postponed = false) {
+  if (!ntfyReady() || !h) return;
+  ntfyPublish(ntfyRegisteredMessage(h, postponed))
+    .catch(e => console.warn("No se envió el aviso de registro a ntfy:", e.message));
 }
 
 // Página que abre el enlace del aviso en el celular: confirma y muestra el resultado

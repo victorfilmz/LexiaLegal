@@ -181,6 +181,7 @@ function showApp() {
   document.getElementById("appShell").classList.remove("hidden");
   renderAll();
   if (document.body.classList.contains("tech-mode")) switchTab("config");
+  setTimeout(checkDueAlerts, 1500);
 }
 
 // Menú de cuenta (menú lateral): se abre al presionar el nombre
@@ -762,6 +763,7 @@ function confirmHearing(e) {
     if (h) {
       Object.assign(h, { fecha, hora, juzgado, cliente, contraparte });
       h.calendarSynced = false;
+      delete h.alertaLanzada; // con la nueva fecha se vuelve a alertar
       h.alertDetail = `Reprogramada ${state.leadTimeHours} h antes por aplazamiento`;
     }
   } else {
@@ -781,6 +783,9 @@ function confirmHearing(e) {
   closeReviewModal();
   renderAll();
   if (!h) return;
+  notifyHearingSaved(h, postponed);
+  // Si la audiencia ya está dentro de la anticipación, la alerta sale enseguida
+  setTimeout(checkDueAlerts, 2500);
 
   // Google Calendar: con la cuenta vinculada se crea o se mueve el evento por la API;
   // sin vincular, se abre el evento ya lleno. Se llama dentro del clic de "Confirmar".
@@ -803,8 +808,45 @@ function escTarget() {
 // activas, cada paso envía una notificación de verdad y espera la confirmación.
 let escRun = null;
 
-function openEscalationSimulator() {
-  const next = upcomingHearings()[0] || state.hearings[0];
+// ---- Alerta automática: cuando una audiencia entra en las horas de anticipación ----
+const ALERT_CHECK_MS = 30 * 1000;
+
+function hearingDate(h) {
+  const [y, m, d] = h.fecha.split("-").map(Number);
+  const [hh, mm] = (h.hora || "00:00").split(":").map(Number);
+  return new Date(y, m - 1, d, hh, mm);
+}
+function modalOpen(id) {
+  const el = document.getElementById(id);
+  return el && !el.classList.contains("hidden");
+}
+// Revisa las audiencias pendientes: la que falte la anticipación configurada
+// (2 h por defecto) o menos, y no haya empezado, dispara la alerta una sola vez.
+function checkDueAlerts() {
+  if (!state.authenticated || escRun) return;
+  if (["escalationModal", "voiceModal", "reviewModal"].some(modalOpen)) return;
+  const now = Date.now();
+  const lead = state.leadTimeHours * 60 * 60 * 1000;
+  const due = upcomingHearings().find(h => {
+    const falta = hearingDate(h) - now;
+    return !h.alertaLanzada && falta > 0 && falta <= lead;
+  });
+  if (!due) return;
+  due.alertaLanzada = true;
+  saveState();
+  openEscalationSimulator(due.id, { auto: true });
+}
+setInterval(checkDueAlerts, ALERT_CHECK_MS);
+
+function faltaTexto(h) {
+  const min = Math.max(1, Math.round((hearingDate(h) - Date.now()) / 60000));
+  if (min < 60) return `${min} min`;
+  const hrs = Math.floor(min / 60), resto = min % 60;
+  return resto ? `${hrs} h ${resto} min` : `${hrs} h`;
+}
+
+function openEscalationSimulator(targetId = null, { auto = false } = {}) {
+  const next = (targetId && state.hearings.find(h => h.id === targetId)) || upcomingHearings()[0] || state.hearings[0];
   if (!next) {
     showToast("No hay audiencias para probar la alerta.");
     return;
@@ -820,7 +862,12 @@ function openEscalationSimulator() {
     });
     escRun.tick = setInterval(escUpdateLive, 500);
   }
-  document.getElementById("escSubtitle").textContent = escRun.real
+  document.getElementById("escTitle").innerHTML = auto
+    ? "Alerta de audiencia"
+    : `Probar alerta <span class="text-xs font-medium text-muted border border-line rounded px-1.5 py-px">Demo</span>`;
+  document.getElementById("escSubtitle").textContent = auto
+    ? `Faltan ${faltaTexto(next)} para la audiencia. Lexia está llamando para pedir confirmación${escRun.real ? " y la alerta llegó al celular" : ""}.`
+    : escRun.real
     ? `Las alertas llegan de verdad al celular por ntfy. Tiempos acortados para la demo: ${ESC_DEMO_SECONDS.call2} s, ${ESC_DEMO_SECONDS.sms} s y ${ESC_DEMO_SECONDS.backup} s.`
     : "Modo simulado. Activa las alertas al celular en Ajustes para recibirlas de verdad.";
   syncCallVoiceButton();
@@ -1380,14 +1427,12 @@ async function testNtfy() {
       title: "Lexia · Prueba",
       message: "Si ves esto, las alertas de Lexia llegan a este celular.",
       priority: 4,
-      tags: ["white_check_mark"],
     });
     await ntfyPublish({
       topic: ntfyBackupTopic(),
       title: "Lexia · Prueba del contacto de respaldo",
       message: "Este celular recibirá los avisos si la abogada no confirma una audiencia.",
       priority: 4,
-      tags: ["white_check_mark"],
     });
     showToast("Notificaciones de prueba enviadas a ambos temas.");
   } catch (e) {
